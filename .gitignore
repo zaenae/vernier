@@ -6,3 +6,4 @@ __pycache__/
 .hypothesis/
 .ruff_cache/
 data/
+results/raw/*.jsonl
