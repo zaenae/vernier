@@ -89,9 +89,11 @@ def disjoint(a, b):
 
 
 class Builder:
-    def __init__(self, root, sep, limit):
+    def __init__(self, root, sep, indent, limit):
         self.root = root
         self.comma, self.colon = sep
+        self.indent = indent
+        self.depth = 0
         self.nfa = Nfa(limit)
         self.refs = []
 
@@ -105,6 +107,10 @@ class Builder:
             if node is None:
                 raise Unsupported(f"$ref not found: {ref}")
         return node
+
+    def line(self):
+        """What json.dumps puts before an item: nothing, or a line break when indenting."""
+        return "" if self.indent is None else "\n" + " " * (self.indent * self.depth)
 
     def value(self, a, s):
         if s is True or s == {}:
@@ -153,6 +159,8 @@ class Builder:
             values = [v for v in values if check.is_valid(v)]
             if not values:
                 raise Unsupported("enum with no valid value")
+            if self.indent is not None and any(isinstance(v, (dict, list)) and v for v in values):
+                raise Unsupported("enum of objects or arrays when indenting")
             sep = (self.comma, self.colon)
             return self.nfa.join([
                 self.nfa.lit(a, json.dumps(v, ensure_ascii=False, separators=sep)) for v in values
@@ -189,13 +197,14 @@ class Builder:
                 return nfa.lit(a, "}")
             if extra is True:
                 raise Unsupported("object with no declared keys")
-            return nfa.lit(self.repeat(a, lambda x: self.pair(x, extra), 0, None), "}")
+            return self.repeat(a, lambda x: self.pair(x, extra), 0, None, "}")
         # `empty` has written no key yet, `some` has and needs a comma
         empty, some = a, None
+        self.depth += 1
         for k, sub in props.items():
             if sub is False and k not in need:
                 continue
-            key = json.dumps(k, ensure_ascii=False) + self.colon
+            key = self.line() + json.dumps(k, ensure_ascii=False) + self.colon
             starts = []
             if empty is not None:
                 starts.append(nfa.lit(empty, key))
@@ -206,7 +215,11 @@ class Builder:
                 empty, some = None, end
             else:
                 some = end if some is None else nfa.join([some, end])
-        return nfa.lit(nfa.join([x for x in (empty, some) if x is not None]), "}")
+        self.depth -= 1
+        ends = [] if empty is None else [nfa.lit(empty, "}")]
+        if some is not None:
+            ends.append(nfa.lit(some, self.line() + "}"))
+        return nfa.join(ends)
 
     def pair(self, a, s):
         return self.value(self.nfa.lit(self.string(a, {}), self.colon), s)
@@ -217,29 +230,31 @@ class Builder:
                 return self.nfa.lit(a, "[]")
             raise Unsupported("array items with no schema")
         a = self.nfa.lit(a, "[")
-        b = self.repeat(a, lambda x: self.value(x, s["items"]), s.get("minItems", 0), s.get("maxItems"))
-        return self.nfa.lit(b, "]")
+        return self.repeat(a, lambda x: self.value(x, s["items"]), s.get("minItems", 0), s.get("maxItems"), "]")
 
-    def repeat(self, a, item, lo, hi):
-        """lo to hi items with commas between, no upper limit if hi is None."""
+    def repeat(self, a, item, lo, hi, close):
+        """lo to hi items with commas between, no upper limit if hi is None, then the closing bracket."""
         if max(lo, hi or 0) > MAX_REPEAT:
             raise Unsupported(f"more than {MAX_REPEAT} repeats")
         if hi is not None and hi < lo:
             raise Unsupported("a schema that allows nothing")
         nfa = self.nfa
+        done = [nfa.lit(a, close)] if lo == 0 else []
         if hi == 0:
-            return a
-        ends = [a] if lo == 0 else []
-        b = item(a)
+            return done[0]
+        self.depth += 1
+        ends = []
+        b = item(nfa.lit(a, self.line()))
         for i in range(1, hi or max(lo, 1)):
             if i >= lo:
                 ends.append(b)
-            b = item(nfa.lit(b, self.comma))
+            b = item(nfa.lit(b, self.comma + self.line()))
         if hi is None:
             loop = nfa.join([b])
-            nfa.eps.append((item(nfa.lit(loop, self.comma)), loop))
+            nfa.eps.append((item(nfa.lit(loop, self.comma + self.line())), loop))
             b = loop
-        return nfa.join(ends + [b])
+        self.depth -= 1
+        return nfa.join([*done, nfa.lit(nfa.join([*ends, b]), self.line() + close)])
 
     def string(self, a, s):
         nfa = self.nfa
@@ -404,7 +419,7 @@ class Builder:
         return ends
 
 
-def build(schema, sep, limit):
-    b = Builder(schema, sep, limit)
+def build(schema, sep, indent, limit):
+    b = Builder(schema, sep, indent, limit)
     end = b.value(0, schema)
     return b.nfa, end

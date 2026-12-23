@@ -32,11 +32,12 @@ accuracy (every scored field right).
 
 ## RQ1: does blocking hurt?
 
-Five arms, 512 new tokens each, on the same documents.
+Six arms, 512 new tokens each, on the same documents.
 
 - `lines`: the schema is given, the answer is asked for as `path = value` lines, then parsed.
 - `prompted`: the schema and the JSON format are described, no mask.
-- `masked`: the same prompt as `prompted`, with the mask.
+- `masked`: the same prompt as `prompted`, with the mask, all on one line.
+- `masked_indent`: the same again, with the mask set to two-space indentation.
 - `masked_bare`: only field names are given, with no mention of JSON, with the mask.
 - `reason`: up to 128 tokens of free reasoning, then the mask. Both parts count towards the 512.
 
@@ -85,3 +86,14 @@ timing pilot (0.5B, batch of 8, 4 cores) gave about 1500 prompt tokens/s and 100
 per document for all five arms and 3 hours for the test set.
 
 ## Log
+
+Before any answer was scored:
+
+- Added `masked_indent` and took the layout out of the prompt. On eight train documents, the model wrote indented JSON
+  even when told to use one line, so a one-line mask changes the layout as well as blocking tokens. `masked` stays the main arm, because
+  one line is what engines produce by default.
+- `lines` answers that turn out to be JSON are parsed as JSON.
+- A gold field that is null counts as right if the answer leaves the key out.
+- CORD ends up with 96 validation and 96 test receipts after dropping repeats and records with two labels for a field.
+- SOB keeps about one record in five, almost all lost to the 1400-token limit, so it leans towards shorter texts.
+- Batches of 16 documents instead of 8.

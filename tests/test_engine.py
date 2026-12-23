@@ -1,5 +1,6 @@
 import json
 import random
+import re
 
 import numpy as np
 import pytest
@@ -205,3 +206,20 @@ def test_text_shortcut_matches_brute_force(vocab, toks, tok, schema):
             continue
         want = [i for i, t in enumerate(toks) if t and dfa.step_bytes(state, t) is not None]
         assert allowed(dfa, state).tolist() == want + [tok.eos_token_id] * dfa.done(state)
+
+
+@settings(max_examples=60, deadline=None, suppress_health_check=list(HealthCheck))
+@given(schema=schemas, seed=st.integers(0, 10**6))
+def test_layout_is_that_of_json_dumps(vocab, toks, tok, schema, seed):
+    for sep, indent in (((",", ":"), None), ((",", ": "), 2)):
+        dfa = vernier.compile(schema, vocab, sep, indent)
+        text = walk(dfa, toks, tok.eos_token_id, random.Random(seed))
+        check(schema, text)
+        # numbers and escapes can be spelled in several ways, so compare with those squeezed out
+        want = json.dumps(json.loads(text), separators=sep, indent=indent, ensure_ascii=False)
+        assert shape(text.decode()) == shape(want)
+
+
+def shape(text):
+    text = re.sub(r'"(\\.|[^"\\])*"', '"', text)
+    return re.sub(r"-?[0-9][0-9.eE+-]*|-?Infinity", "0", text)

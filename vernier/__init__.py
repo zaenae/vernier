@@ -7,11 +7,14 @@ from .schema import Unsupported, build
 __all__ = ["TooLarge", "Unsupported", "Vocab", "compile", "vocab_from"]
 
 
-def compile(schema, vocab, sep=(", ", ": "), limit=200_000):
-    """Turn a JSON schema into a state machine over the vocabulary. Raises Unsupported or TooLarge."""
+def compile(schema, vocab, sep=(", ", ": "), indent=None, limit=200_000):
+    """Turn a JSON schema into a state machine over the vocabulary. Raises Unsupported or TooLarge.
+
+    sep and indent fix the layout and mean what they mean in json.dumps.
+    """
     if isinstance(schema, str):
         schema = json.loads(schema)
-    nfa, end = build(schema, sep, limit)
+    nfa, end = build(schema, sep, indent, limit)
     return Dfa(vocab, nfa.n, nfa.eps, nfa.edges, 0, end, limit)
 
 
