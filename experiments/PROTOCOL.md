@@ -1,0 +1,87 @@
+# Protocol
+
+Written before any model output was scored. Changes go in the log at the bottom with a reason.
+
+## Models
+
+Qwen2.5-0.5B-Instruct is the main model and Qwen2.5-1.5B-Instruct is the second. Both run in bfloat16 on CPU with
+greedy decoding unless stated. Revisions are in `experiments/config.py`.
+
+## Data
+
+| set | source | train | validation | test |
+|---|---|---|---|---|
+| SOB | public, MIT | 1200 | 200 | 600 |
+| CORD | public, CC BY 4.0 | 500 | 100 | 100 |
+| synthetic | generated here | 400 | 100 | 300 |
+
+SOB records come from the text configuration, limited to 1400 prompt tokens and to schemas the engine supports. The
+published splits overlap, so I pool them, group records that share a source id, context, question or schema, and
+split by group. Every SOB test schema is therefore unseen. CORD has one schema, seen in training. The synthetic set has
+eight schemas, two of which appear only in test. Synthetic results are always reported separately and labelled.
+
+## Scoring
+
+A field is a leaf of the gold JSON, addressed by path, with array items matched by index. Strings are compared after
+NFKC, lower case, collapsed spaces and stripped outer punctuation. Numbers are compared as numbers. CORD amounts are
+strings and are compared by their digits. Gold strings over 60 characters are not scored, because exact match says
+nothing useful about them. If the output cannot be parsed, all its fields are wrong.
+
+Reported separately: schema validity, field accuracy (right fields over gold fields, pooled), and whole-document
+accuracy (every scored field right).
+
+## RQ1: does blocking hurt?
+
+Five arms, 512 new tokens each, on the same documents.
+
+- `lines`: the schema is given, the answer is asked for as `path = value` lines, then parsed.
+- `prompted`: the schema and the JSON format are described, no mask.
+- `masked`: the same prompt as `prompted`, with the mask.
+- `masked_bare`: only field names are given, with no mention of JSON, with the mask.
+- `reason`: up to 128 tokens of free reasoning, then the mask. Both parts count towards the 512.
+
+Main metric: difference in field accuracy, `masked` minus `prompted`. This is the only pair where the mask is the only
+change. The Constraint Tax predicts a clear loss. Nguyen et al. predict no loss here, and a loss
+for `masked_bare`.
+
+"Blocking hurts" is wrong if the interval for `masked` minus `prompted` lies above -2 points. "Blocking is harmless when
+prompts match" is wrong if the interval lies below 0.
+
+**Decision rule.** On the validation set, if `masked` loses less than 2 points of field accuracy to `prompted`, pooled over
+the three sets, the corrector is skipped and the time goes to RQ3.
+
+## RQ3: finding wrong fields
+
+One row per scored field of the `masked` output, labelled wrong or right. Trained on train documents, tuned on validation.
+
+Main metric: AUROC on fields from schemas not seen in training (SOB test and the two held-out synthetic schemas).
+Also AUPRC, expected calibration error with 10 equal-count bins, and the share of errors in the 10% most doubtful fields.
+
+Baselines: mean token probability, minimum token probability, agreement over 5 samples at temperature 0.7, and the
+model's probability of "Yes" when asked if the field is right.
+
+Models: logistic regression and gradient boosting, three seeds each. The one with the better validation AUROC is the
+detector.
+
+The claim is wrong if the interval for detector AUROC minus the best baseline's AUROC includes 0. The best baseline is
+picked on validation. Ablations drop one feature group at a time. The blocked-probability group is the one I
+make a claim about.
+
+## RQ2: the corrector
+
+Only if the decision rule asks for it. Main metric: field accuracy won back over `masked` on unseen schemas, against plain
+masking and a reimplementation of SHIM. Wrong if the interval includes 0.
+
+## Statistics
+
+95% intervals from 10,000 paired bootstrap resamples over documents. Holm correction across the main tests of RQ1, RQ2 and
+RQ3. Everything else is exploratory and called that.
+
+The test set is generated and scored once, after the code and the detector are fixed.
+
+**Sample size.** If the per-document difference has a standard deviation of 0.2, 1000 documents give an
+interval of about ±1.2 points and 80% power for a loss of 1.8 points. The 0.2 is a guess, to be checked on validation. The
+timing pilot (0.5B, batch of 8, 4 cores) gave about 1500 prompt tokens/s and 100 new tokens/s, so roughly 10 seconds
+per document for all five arms and 3 hours for the test set.
+
+## Log
