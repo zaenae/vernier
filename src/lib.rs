@@ -47,7 +47,15 @@ impl Trie {
 struct Tables {
     toks: Vec<Vec<u8>>,
     trie: Trie,
+    // plain tokens are whole characters that need no escape. plain[n] is the mask of those with
+    // at most n characters, rest is a trie of all other tokens
+    plain: Vec<Vec<u8>>,
+    rest: Trie,
     eos: u32,
+}
+
+fn is_plain(tok: &[u8]) -> bool {
+    std::str::from_utf8(tok).is_ok() && tok.iter().all(|&b| b >= 0x20 && b != b'"' && b != b'\\')
 }
 
 #[pyclass(frozen)]
@@ -61,9 +69,19 @@ impl Vocab {
         if toks.iter().any(|t| t.len() > 255) {
             return Err(PyValueError::new_err("token longer than 255 bytes"));
         }
-        let list = toks.iter().enumerate().filter(|(_, t)| !t.is_empty());
-        let trie = Trie::new(list.map(|(i, t)| (t.as_slice(), i as u32)).collect());
-        Ok(Vocab(Arc::new(Tables { toks, trie, eos })))
+        let all: Vec<_> =
+            toks.iter().enumerate().filter(|(_, t)| !t.is_empty()).map(|(i, t)| (t.as_slice(), i as u32)).collect();
+        let (easy, hard): (Vec<_>, Vec<_>) = all.iter().partition(|(t, _)| is_plain(t));
+        let chars = |t: &[u8]| String::from_utf8_lossy(t).chars().count();
+        let most = easy.iter().map(|(t, _)| chars(t)).max().unwrap_or(0);
+        let mut plain = vec![vec![0u8; toks.len().div_ceil(8)]; most + 1];
+        for (t, id) in easy {
+            for mask in &mut plain[chars(t)..] {
+                mask[id as usize / 8] |= 1 << (id % 8);
+            }
+        }
+        let (trie, rest) = (Trie::new(all), Trie::new(hard));
+        Ok(Vocab(Arc::new(Tables { toks, trie, plain, rest, eos })))
     }
 
     fn __len__(&self) -> usize {
@@ -122,6 +140,60 @@ impl Dfa {
             }
             i += 1;
         }
+    }
+
+    // one byte for each group of bytes in the range that no edge tells apart
+    fn reps(&self, lo: u8, hi: u8) -> impl Iterator<Item = u8> + '_ {
+        (lo..=hi).filter(move |&b| b == lo || self.class[b as usize] != self.class[b as usize - 1])
+    }
+
+    // the state every plain character leads to, if there is just one
+    fn after_text(&self, s: u32) -> Option<u32> {
+        let end = self.go(s, b' ');
+        let ascii = [(0x20, 0x21), (0x23, 0x5b), (0x5d, 0x7f)];
+        if end == DEAD || !ascii.iter().all(|&(lo, hi)| self.reps(lo, hi).all(|b| self.go(s, b) == end)) {
+            return None;
+        }
+        let lead = [
+            (0xc2, 0xdf, 0x80, 0xbf, 0),
+            (0xe0, 0xe0, 0xa0, 0xbf, 1),
+            (0xe1, 0xec, 0x80, 0xbf, 1),
+            (0xed, 0xed, 0x80, 0x9f, 1),
+            (0xee, 0xef, 0x80, 0xbf, 1),
+            (0xf0, 0xf0, 0x90, 0xbf, 2),
+            (0xf1, 0xf3, 0x80, 0xbf, 2),
+            (0xf4, 0xf4, 0x80, 0x8f, 2),
+        ];
+        let same = lead.iter().all(|&(a, b, lo, hi, more)| {
+            let mut at: Vec<u32> = self.reps(a, b).map(|x| self.go(s, x)).collect();
+            for (lo, hi) in std::iter::once((lo, hi)).chain(std::iter::repeat_n((0x80, 0xbf), more)) {
+                if at.contains(&DEAD) {
+                    return false;
+                }
+                at = at.iter().flat_map(|&x| self.reps(lo, hi).map(move |y| self.go(x, y))).collect();
+                at.sort_unstable();
+                at.dedup();
+            }
+            at == [end]
+        });
+        same.then_some(end)
+    }
+
+    // how many plain characters in a row fit after s, up to the longest token,
+    // or None if some characters are treated differently from others
+    fn room(&self, mut s: u32) -> Option<usize> {
+        let most = self.vocab.plain.len() - 1;
+        for n in 0..most {
+            match self.after_text(s) {
+                Some(t) if t == s => return Some(most),
+                Some(t) => s = t,
+                None => {
+                    let shut = (0x20..=0xff).all(|b| b == b'"' || b == b'\\' || self.go(s, b) == DEAD);
+                    return shut.then_some(n);
+                }
+            }
+        }
+        Some(most)
     }
 
     // drop states that cannot reach the end, so a mask never leads into one
@@ -193,26 +265,34 @@ impl Dfa {
         closure(&mut first, &eps_of, &mut seen);
         let mut index = HashMap::from([(first.clone(), 0u32)]);
         let mut sets = vec![first];
+        let mut targets = vec![vec![]; width];
+        let mut used = vec![];
         let mut next = vec![];
         let mut accept = vec![];
         let mut i = 0;
         while i < sets.len() {
             accept.push(sets[i].binary_search(&end).is_ok());
-            let out: Vec<_> = sets[i].iter().flat_map(|&s| edges_of[s as usize].iter().copied()).collect();
-            for &b in &rep {
-                let mut to: Vec<u32> = out.iter().filter(|e| e.0 <= b && b <= e.1).map(|e| e.2).collect();
-                if to.is_empty() {
-                    next.push(DEAD);
-                    continue;
+            for &from in &sets[i] {
+                for &(lo, hi, to) in &edges_of[from as usize] {
+                    for c in class[lo as usize]..=class[hi as usize] {
+                        if targets[c as usize].is_empty() {
+                            used.push(c as usize);
+                        }
+                        targets[c as usize].push(to);
+                    }
                 }
+            }
+            let row = next.len();
+            next.resize(row + width, DEAD);
+            for c in used.drain(..) {
+                let mut to = std::mem::take(&mut targets[c]);
                 to.sort_unstable();
                 to.dedup();
                 closure(&mut to, &eps_of, &mut seen);
-                let id = *index.entry(to).or_insert_with_key(|k| {
+                next[row + c] = *index.entry(to).or_insert_with_key(|k| {
                     sets.push(k.clone());
                     sets.len() as u32 - 1
                 });
-                next.push(id);
             }
             i += 1;
             if sets.len() > limit {
@@ -230,8 +310,14 @@ impl Dfa {
             return m.bind(py).clone();
         }
         let v = self.vocab.clone();
-        let mut bits = vec![0u8; v.toks.len().div_ceil(8)];
-        self.walk(&v.trie, state, &mut bits);
+        let mut bits;
+        if let Some(n) = self.room(state).filter(|&n| n > 0) {
+            bits = v.plain[n].clone();
+            self.walk(&v.rest, state, &mut bits);
+        } else {
+            bits = vec![0u8; v.toks.len().div_ceil(8)];
+            self.walk(&v.trie, state, &mut bits);
+        }
         if self.accept[state as usize] {
             bits[v.eos as usize / 8] |= 1 << (v.eos % 8);
         }

@@ -1,18 +1,18 @@
 import json
 
 from ._core import Dfa, Vocab
+from .nfa import TooLarge
 from .schema import Unsupported, build
 
-__all__ = ["Unsupported", "Vocab", "compile", "vocab_from"]
+__all__ = ["TooLarge", "Unsupported", "Vocab", "compile", "vocab_from"]
 
 
 def compile(schema, vocab, sep=(", ", ": "), limit=200_000):
-    """Turn a JSON schema into a state machine over the vocabulary. Raises Unsupported."""
+    """Turn a JSON schema into a state machine over the vocabulary. Raises Unsupported or TooLarge."""
     if isinstance(schema, str):
         schema = json.loads(schema)
-    nfa, end = build(schema, sep)
-    dfa = Dfa(vocab, nfa.n, nfa.eps, nfa.edges, 0, end, limit)
-    return dfa
+    nfa, end = build(schema, sep, limit)
+    return Dfa(vocab, nfa.n, nfa.eps, nfa.edges, 0, end, limit)
 
 
 def byte_table():

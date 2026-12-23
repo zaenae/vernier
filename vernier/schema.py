@@ -89,10 +89,10 @@ def disjoint(a, b):
 
 
 class Builder:
-    def __init__(self, root, sep):
+    def __init__(self, root, sep, limit):
         self.root = root
         self.comma, self.colon = sep
-        self.nfa = Nfa()
+        self.nfa = Nfa(limit)
         self.refs = []
 
     def resolve(self, ref):
@@ -404,7 +404,7 @@ class Builder:
         return ends
 
 
-def build(schema, sep=(", ", ": ")):
-    b = Builder(schema, sep)
+def build(schema, sep, limit):
+    b = Builder(schema, sep, limit)
     end = b.value(0, schema)
     return b.nfa, end

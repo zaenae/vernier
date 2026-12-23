@@ -189,3 +189,19 @@ def test_tokens_with_half_a_character():
     half = dfa.step(inside, 1)
     assert allowed(dfa, half).tolist() == [2, 4]
     assert dfa.done(dfa.step(half, 4))
+
+
+@pytest.mark.parametrize("schema", [
+    {"type": "string"}, {"type": "string", "minLength": 2}, {"type": "string", "maxLength": 3},
+    {"type": "string", "minLength": 1, "maxLength": 150},
+    {"anyOf": [{"type": "string", "maxLength": 4}, {"const": "é long constant"}]},
+    {"type": "object", "properties": {"a": {"type": "null"}}, "additionalProperties": {"type": "null"}},
+])
+def test_text_shortcut_matches_brute_force(vocab, toks, tok, schema):
+    dfa = vernier.compile(schema, vocab)
+    for prefix in ('"', '"a', '"ab', '"abc', '"é', '"é ', '"\\', '{"'):
+        state = dfa.step_bytes(0, prefix.encode())
+        if state is None:
+            continue
+        want = [i for i, t in enumerate(toks) if t and dfa.step_bytes(state, t) is not None]
+        assert allowed(dfa, state).tolist() == want + [tok.eos_token_id] * dfa.done(state)

@@ -1,0 +1,32 @@
+{
+"counts": {
+"masks": 8671,
+"schemas": 237,
+"walks cut at 60 tokens": 124,
+"masks that differ": 3578,
+"theirs only: special token written as text inside a string": 3485,
+"theirs only: lone surrogate escape": 25,
+"theirs only: not utf-8": 35,
+"ours only: valid, checked by finishing the document": 196,
+"theirs only: raw control character in a string": 186,
+"theirs only: leap second": 2,
+"theirs only: undeclared key": 32,
+"theirs only: value of a type the schema leaves open": 3,
+"theirs only: other": 1
+},
+"differences": [
+{
+"id": "ssh-agent-config",
+"after": "{\"ssh-keys\": ",
+"side": "theirs only",
+"tokens": [
+"[\"",
+"[-",
+"[n",
+"[t",
+"[["
+],
+"n": 11
+}
+]
+}

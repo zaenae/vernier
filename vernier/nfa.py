@@ -1,13 +1,20 @@
+class TooLarge(ValueError):
+    pass
+
+
 class Nfa:
     """Byte-level NFA. Every method adds a piece after state `a` and returns the state where it ends."""
 
-    def __init__(self):
+    def __init__(self, limit):
+        self.limit = limit
         self.n = 1
         self.eps = []
         self.edges = []
 
     def new(self):
         self.n += 1
+        if self.n > self.limit:
+            raise TooLarge(f"schema needs more than {self.limit} states")
         return self.n - 1
 
     def edge(self, a, lo, hi, b=None):
