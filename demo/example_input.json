@@ -1,0 +1,62 @@
+{
+ "text": "INVOICE INV-20418\nfrom Harbor Supply / date 3 March 2026\ncc: Greta Lind\n12 desk lamps, €18.40 each\n40 packing tape, €2.15 each  correction: make the packing tape 45, not 40\ntotal due €317.55\ncall me if anything is unclear",
+ "question": "Fill in every field from the text.",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "seller": {
+    "type": "string"
+   },
+   "invoice_number": {
+    "type": "string"
+   },
+   "issued": {
+    "type": "string",
+    "format": "date"
+   },
+   "lines": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "description": {
+       "type": "string"
+      },
+      "quantity": {
+       "type": "integer"
+      },
+      "unit_price": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "description",
+      "quantity",
+      "unit_price"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "type": "number"
+   },
+   "currency": {
+    "enum": [
+     "USD",
+     "EUR",
+     "GBP",
+     "INR"
+    ]
+   }
+  },
+  "required": [
+   "seller",
+   "invoice_number",
+   "issued",
+   "lines",
+   "total",
+   "currency"
+  ],
+  "additionalProperties": false
+ }
+}

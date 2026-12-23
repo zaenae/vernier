@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vernier</title>
+<style>
+:root { --bg: #fafaf7; --ink: #1d2321; --dim: #66706b; --line: #d9dcd4; --card: #fff; --doubt: #b4400f; --tint: #fbe9df; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161a18; --ink: #e6e9e4; --dim: #98a29c; --line: #333a36; --card: #1e2321; --doubt: #f0926a; --tint: #3a251b; }
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1080px; padding: 28px 16px 60px; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+h1 { font-size: 26px; margin: 0; }
+.lead { color: var(--dim); margin: 2px 0 22px; }
+main { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+@media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+label { display: block; font-weight: 600; margin: 0 0 4px; }
+textarea, select, input { width: 100%; font: 13px/1.5 ui-monospace, monospace; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 9px; margin-bottom: 14px; }
+button { font: inherit; }
+#go { background: var(--ink); color: var(--bg); border: 0; border-radius: 6px; padding: 9px 18px; cursor: pointer; }
+#go:disabled { opacity: .5; }
+#note { color: var(--dim); font-size: 14px; margin: 10px 0 0; min-height: 21px; }
+table { width: 100%; border-collapse: collapse; }
+td { border-top: 1px solid var(--line); padding: 0; }
+.row { display: grid; grid-template-columns: 1fr 1.3fr 60px; gap: 10px; width: 100%; padding: 8px; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.row:hover { background: var(--card); }
+.path { color: var(--dim); font: 13px/1.7 ui-monospace, monospace; }
+.score { text-align: right; font-variant-numeric: tabular-nums; color: var(--dim); }
+.doubt { background: var(--tint); }
+.doubt .score { color: var(--doubt); font-weight: 700; }
+.why { padding: 2px 8px 12px; margin: 0; font-size: 14px; list-style-position: inside; }
+mark { background: var(--tint); color: inherit; }
+</style>
+<h1>Vernier</h1>
+<p class="lead">Valid JSON can still be wrong. The shaded fields are the ones to check.</p>
+<main>
+  <section>
+    <label for="text">Text</label>
+    <textarea id="text" rows="10"></textarea>
+    <label for="pick">Schema</label>
+    <select id="pick"></select>
+    <textarea id="schema" rows="12" aria-label="Schema as JSON" spellcheck="false"></textarea>
+    <button id="go">Extract</button>
+    <p id="note" role="status"></p>
+  </section>
+  <section>
+    <label>Fields and chance of being wrong</label>
+    <table id="out"></table>
+  </section>
+</main>
+<script src="example.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const str = { type: "string" }, int = { type: "integer" }, num = { type: "number" }, date = { type: "string", format: "date" };
+const obj = p => ({ type: "object", properties: p, required: Object.keys(p), additionalProperties: false });
+const SCHEMAS = {
+  "Example": EXAMPLE.schema,
+  "Invoice": obj({ seller: str, invoice_number: str, issued: date, lines: { type: "array", items: obj({ description: str, quantity: int, unit_price: num }) }, total: num }),
+  "Contact": obj({ name: str, company: str, email: str, phone: { type: ["string", "null"] } }),
+};
+for (const name in SCHEMAS) $("pick").add(new Option(name));
+$("pick").onchange = () => $("schema").value = JSON.stringify(SCHEMAS[$("pick").value], null, 1);
+
+function reasons(f) {
+  const pct = x => (x < 0.01 && x > 0 ? "under 1" : Math.round(100 * x)) + "%";
+  const out = [`The model gave its least certain token ${pct(f.raw_min)}.`];
+  if (f.is_string || f.is_number) out.push(f.in_source ? "The value appears in the text."
+    : f.words_in_source > 0 ? `Only ${pct(f.words_in_source)} of its words appear in the text.` : "The value does not appear in the text.");
+  if (f.top_blocked) out.push("The schema blocked the model's first choice at least once here.");
+  else if (f.blocked_max > 0.1) out.push(`The schema blocked up to ${pct(f.blocked_max)} of the probability here.`);
+  return out;
+}
+
+function show(r) {
+  $("out").replaceChildren();
+  for (const f of r.fields) {
+    const cell = $("out").insertRow().insertCell();
+    const b = document.createElement("button");
+    b.className = "row" + (f.doubt >= 0.5 ? " doubt" : "");
+    b.setAttribute("aria-expanded", "false");
+    for (const [cls, text] of [["path", f.path], ["", f.value === null ? "null" : String(f.value)], ["score", Math.round(100 * f.doubt) + "%"]]) {
+      const s = document.createElement("span");
+      s.className = cls;
+      s.textContent = text;
+      b.append(s);
+    }
+    const why = document.createElement("ul");
+    why.className = "why";
+    why.hidden = true;
+    for (const x of reasons(f)) why.append(Object.assign(document.createElement("li"), { textContent: x }));
+    b.onclick = () => { why.hidden = !why.hidden; b.setAttribute("aria-expanded", String(!why.hidden)); };
+    cell.append(b, why);
+  }
+}
+
+$("go").onclick = async () => {
+  let schema;
+  try { schema = JSON.parse($("schema").value); } catch (e) { $("note").textContent = "The schema is not valid JSON."; return; }
+  $("go").disabled = true;
+  $("note").textContent = "Reading...";
+  try {
+    const res = await fetch("/extract", { method: "POST", body: JSON.stringify({ text: $("text").value, schema, question: "Fill in every field from the text." }) });
+    const r = await res.json();
+    if (res.ok) show(r);
+    $("note").textContent = res.ok ? "" : r.error;
+  } catch (e) {
+    $("note").textContent = "No model is running. Start it with: python -m demo.serve";
+  }
+  $("go").disabled = false;
+};
+
+$("text").value = EXAMPLE.text;
+$("pick").onchange();
+$("note").textContent = `Saved example, answered by ${EXAMPLE.model}. Click a field to see why.`;
+show(EXAMPLE);
+</script>
+</html>
