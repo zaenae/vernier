@@ -97,3 +97,11 @@ Before any answer was scored:
 - CORD ends up with 96 validation and 96 test receipts after dropping repeats and records with two labels for a field.
 - SOB keeps about one record in five, almost all lost to the 1400-token limit, so it leans towards shorter texts.
 - Batches of 16 documents instead of 8.
+
+After scoring validation (0.5B, 396 documents):
+
+- `masked` minus `prompted` is +2.8 points of field accuracy (95% interval +0.9 to +4.9). The rule says skip the corrector
+  below a 2-point loss, and there is a gain, so RQ2 is not attempted.
+- The per-document standard deviation of that difference is 0.15, under the 0.2 assumed, so the test size stays at 996 documents.
+- I read the CORD and `lines` failures by hand because the numbers looked low. They are model errors, not scoring errors,
+  and the scorer was not changed.
