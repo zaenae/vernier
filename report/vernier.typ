@@ -44,7 +44,7 @@
   #level("masked").docs documents and a 0.5B model, blocking tokens does not cost accuracy: with the same prompt, #pct(mask-gain.diff) points more fields are right
   (95% interval #pct(mask-gain.lo) to #pct(mask-gain.hi)). I then train a small detector that gives each field a chance of being wrong. On schemas it has not
   seen, it reaches an AUROC of #fix(headline.auroc, 3), against #fix(simple.auroc, 3) for the lowest token probability, and it keeps its lead on a 1.5B model it was
-  not trained on. The gain is small. A new feature, the probability removed by the mask, does not help on public data.
+  not trained on. The gain is small. A new feature, the probability removed by the mask, does not help on unseen public schemas.
 ]
 
 = Problem

@@ -34,7 +34,8 @@ the 7% of answers that were not valid without it. Leaving the schema out of the 
 The gain over the best baseline on unseen schemas is 0.030 (0.021 to 0.040).
 
 **The new feature did not do much.** I expected the probability removed by the mask to be a useful sign. It adds 0.007 on unseen
-schemas, and all of that comes from synthetic schemas I wrote myself. On the public data it adds nothing.
+schemas, and all of that comes from synthetic schemas I wrote myself. On unseen public schemas it adds nothing. On receipts it helps
+with the 0.5B model (0.043) and hurts with the 1.5B model (0.034).
 
 **It also works on a model it was not trained on.** I ran Qwen2.5-1.5B-Instruct on 332 of the test documents and used the same detector. On unseen schemas it
 scores 0.844, against 0.805 for the lowest token probability (+0.039, 0.018 to 0.061). On receipts most of its advantage is gone (0.754, and agreement of 5

@@ -103,7 +103,7 @@ After scoring validation (0.5B, 396 documents):
 - `masked` minus `prompted` is +2.8 points of field accuracy (95% interval +0.9 to +4.9). The rule says skip the corrector
   below a 2-point loss, and there is a gain, so RQ2 is not attempted.
 - The per-document standard deviation of that difference is 0.15, under the 0.2 assumed, so the test size stays at 996 documents.
-- I read the CORD and `lines` failures by hand because the numbers looked low. They are model errors, not scoring errors,
+- The CORD and `lines` numbers looked low, so a sample of the failures was checked. They are model errors, not scoring errors,
   and the scorer was not changed.
 
 After the first look at the detector on validation, before generating any test answers:
