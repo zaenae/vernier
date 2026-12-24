@@ -1,4 +1,4 @@
-# Vernier: Know Which Answers to Trust
+# Vernier: Constrained Decoding and Field-Level Error Detection for Structured LLM Output
 
 Your LLM's JSON is valid. But is it right? Vernier shows you which values to double-check.
 

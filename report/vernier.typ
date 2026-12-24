@@ -21,7 +21,7 @@
 #let level(arm, group: "all") = rq1.levels.find(r => r.arm == arm and r.at("set") == group)
 #let part(name, method) = rq3.results.find(r => r.part == name and r.method == method)
 
-#set document(title: "Vernier: Know Which Answers to Trust", author: "Zain Ahmed")
+#set document(title: "Vernier: Constrained Decoding and Field-Level Error Detection for Structured LLM Output", author: "Zain Ahmed")
 #set page(paper: "a4", margin: 2cm, numbering: "1")
 #set text(font: "New Computer Modern", size: 10pt)
 #set par(justify: true)
@@ -31,7 +31,7 @@
 #set table(stroke: none, inset: (x: 6pt, y: 3pt))
 
 #align(center)[
-  #text(16pt, weight: "bold")[Vernier: Know Which Answers to Trust]
+  #text(16pt, weight: "bold")[Vernier: Constrained Decoding and Field-Level \ Error Detection for Structured LLM Output]
   #v(2pt)
   Zain Ahmed
 ]
