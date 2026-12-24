@@ -114,7 +114,8 @@ on validation, and boosted trees won. Baselines are the mean and the lowest toke
 asking the model if the field is right, and the item number in a list.
 
 *Statistics.* 95% intervals come from 10,000 paired bootstrap resamples over documents. Three main tests were named in
-advance and are Holm corrected @holm. The rest is exploratory. The test set was used once.
+advance and are Holm corrected @holm. The rest is exploratory. The detector was fixed before the test
+set was generated, and scored on it once. The checks added later are exploratory.
 
 *A change of metric.* On validation, three answers that got stuck repeating list items supplied a quarter of the unseen-schema fields.
 All were wrong and easy to spot, and they lifted the detector from 0.82 to 0.89 AUROC. Before generating any test answers, I limited the main metric to
@@ -133,7 +134,7 @@ fields of finished answers that exist in the gold document.
 With the same prompt, blocking raises field accuracy by #points(pair("masked", "prompted")), Holm corrected p = #fix(tests.at(0).at("p holm"), 3).
 Only #pct(level("prompted").valid)% of the answers without the mask are valid.
 
-The gain comes from those invalid answers. On the #level("masked", group: "prompted was valid").docs documents where the unmasked answer was valid, the difference is
+The gain seems to come from those invalid answers. On the #level("masked", group: "prompted was valid").docs documents where the unmasked answer was valid, the difference is
 #points(pair("masked", "prompted", group: "prompted was valid")). On the other #level("masked", group: "prompted was not valid").docs it is
 #points(pair("masked", "prompted", group: "prompted was not valid")). I added this split after seeing the main number, so it is exploratory.
 
