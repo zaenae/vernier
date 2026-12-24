@@ -1,6 +1,6 @@
-# Vernier: Structured Output You Can Check
+# Vernier: Know Which Answers to Trust
 
-Vernier makes a language model write valid JSON every time, then tells you which values to double-check.
+Turn plain text into valid JSON with a language model, and see how likely each value is to be wrong.
 
 Say you want to pull the total, date and seller out of an invoice. A model can return perfect JSON and still get the
 total wrong. Nothing in the JSON tells you that. Vernier does two things about it:

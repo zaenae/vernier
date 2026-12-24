@@ -30,7 +30,7 @@
 #set table(stroke: none, inset: (x: 6pt, y: 3pt))
 
 #align(center)[
-  #text(16pt, weight: "bold")[Vernier: Structured Output You Can Check]
+  #text(16pt, weight: "bold")[Vernier: Know Which Answers to Trust]
   #v(2pt)
   zaenae
 ]
