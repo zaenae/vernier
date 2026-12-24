@@ -10,12 +10,12 @@ from experiments.config import RAW, ROOT
 from experiments.rq3 import value_rows
 
 BLUE, ORANGE, INK, GREY, LINE = "#257de0", "#f47230", "#191919", "#666666", "#dddddd"
-ARM_NAMES = {"lines": "plain lines, no mask", "prompted": "asked for JSON, no mask", "masked": "asked for JSON, masked",
-             "masked_indent": "masked, indented JSON", "masked_bare": "masked, schema not in prompt",
-             "reason": "reason first, then masked"}
-METHOD_NAMES = {"item number": "item number", "ask the model": "ask the model", "agreement": "agreement of 5 samples",
-                "mean probability": "mean token probability", "min probability": "lowest token probability",
-                "logistic regression": "logistic regression", "boosted trees": "boosted trees (Vernier)"}
+ARM_NAMES = {"lines": "plain lines, no blocking", "prompted": "JSON, no blocking", "masked": "JSON with blocking",
+             "masked_indent": "blocking, indented JSON", "masked_bare": "blocking, no schema in prompt",
+             "reason": "reason first, then blocking"}
+METHOD_NAMES = {"item number": "position in a list", "ask the model": "ask the model", "agreement": "ask 5 times and compare",
+                "mean probability": "average token probability", "min probability": "lowest token probability",
+                "logistic regression": "logistic regression", "boosted trees": "Vernier's checker"}
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "text.color": INK, "axes.labelcolor": GREY,
                      "xtick.color": GREY, "ytick.color": INK, "axes.edgecolor": LINE, "axes.spines.top": False,
@@ -62,7 +62,7 @@ def detection(model, split):
         dots(ax, list(METHOD_NAMES.values()), t.auroc.tolist(), t.lo.tolist(), t.hi.tolist(),
              [METHOD_NAMES["boosted trees"]])
         ax.axvline(0.5, color=GREY, lw=1, ls=":")
-        ax.set_title(f"{part} ({t.fields.iloc[0]:,} fields)", fontsize=9, loc="left")
+        ax.set_title(f"{part.replace('unseen', 'new').replace('seen', 'known')} ({t.fields.iloc[0]:,} fields)", fontsize=9, loc="left")
         ax.set_xlabel("AUROC, 0.5 is guessing")
     fig.tight_layout()
     save(fig, f"detection-{model}-{split}")

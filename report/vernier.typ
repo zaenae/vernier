@@ -30,236 +30,245 @@
 #set table(stroke: none, inset: (x: 6pt, y: 3pt))
 
 #align(center)[
-  #text(16pt, weight: "bold")[Vernier: finding wrong fields in valid JSON]
+  #text(16pt, weight: "bold")[Vernier: Structured Output You Can Check]
   #v(2pt)
   zaenae
 ]
 
-#let unseen = rq3.results.filter(r => r.part == "unseen schemas")
-#let headline = unseen.find(r => r.method == "boosted trees")
-#let simple = unseen.find(r => r.method == "min probability")
-#let mask-gain = rq1.pairs.find(r => r.a == "masked" and r.b == "prompted" and r.at("set") == "all")
+#let pair(a, b, group: "all") = rq1.pairs.find(r => r.a == a and r.b == b and r.at("set") == group)
+#let range(r) = [#pct(r.lo) to #pct(r.hi)]
+#let trees = part("unseen schemas", "boosted trees")
+#let low = part("unseen schemas", "min probability")
+#let m = level("masked")
+#let gain = pair("masked", "prompted")
+#let big(name, method) = rq3b.results.find(r => r.part == name and r.method == method)
+#let bt = big("unseen schemas", "boosted trees")
+
 #pad(x: 1cm)[
-  *Abstract.* Constrained decoding makes a language model write JSON that fits a schema, but not JSON that is right. On
-  #level("masked").docs documents and a 0.5B model, blocking tokens does not cost accuracy: with the same prompt, #pct(mask-gain.diff) points more fields are right
-  (95% interval #pct(mask-gain.lo) to #pct(mask-gain.hi)). I then train a small detector that gives each field a chance of being wrong. On schemas it has not
-  seen, it reaches an AUROC of #fix(headline.auroc, 3), against #fix(simple.auroc, 3) for the lowest token probability, and it keeps its lead on a 1.5B model it was
-  not trained on. The gain is small. A new feature, the probability removed by the mask, does not help on unseen public schemas.
+  *Summary.* A language model can be forced to write valid JSON, but the values inside can still be wrong. I built an engine that
+  keeps the JSON valid and a small checker that scores how likely each value is to be wrong. On #m.docs documents with a very small model,
+  forcing valid JSON did not make the answers worse: #pct(gain.diff) points more fields were right. The checker ranked wrong values better than
+  the simple methods I compared it with, but the gain was small (#fix(trees.auroc, 3) against #fix(low.auroc, 3), where 0.5 is guessing). It
+  kept its lead over token probability on a bigger model without being trained again.
 ]
 
-= Problem
+= The problem
 
-A language model that is only allowed to write tokens that fit a JSON schema always returns valid JSON. The values can
-still be wrong, and nothing in the output says which ones. I ask two questions about small models on plain text.
+Programs often ask a language model to read some text and fill in a form: the total on an invoice, the date of an event. The form is
+described by a JSON schema. If you block every token that would break the schema, the model always returns valid JSON.
 
-+ How much field accuracy does blocking tokens cost?
-+ Can wrong fields be found better than with token probability alone, on schemas and on a model the detector has not seen?
+But valid is not the same as right. The total can be in the correct place, with the correct type, and be the wrong number. Nothing in the
+output tells you. So I asked two questions:
 
-A third question, whether a small model can win back the accuracy lost to blocking, was dropped by a rule fixed in advance:
-on validation, blocking lost nothing.
++ Does forcing valid JSON make the answers worse?
++ Can we tell which values are wrong, even for schemas and models the checker has never seen?
 
-= Related work
+I had planned a third part, a small model to win back any accuracy lost by blocking. I set a rule in advance to drop it if nothing was lost. Nothing was
+lost on the validation data, so I dropped it.
 
-*Engines.* Outlines turns a regular expression into a state machine and indexes the tokens each state allows @outlines.
-XGrammar uses a pushdown automaton and caches the tokens that can be decided without the stack @xgrammar. llguidance walks
-a flat token trie with a lexer and an Earley parser @llguidance. My engine uses its trie layout.
+= What others have done
 
-*Does blocking hurt?* Masking and renormalising at each step does not sample from the model's distribution conditioned on
-the grammar @gad. Ray reports large losses for models under 3B @tax. Nguyen et al. argue that such losses come from
-comparing different prompts and formats @harmful. My first experiment changes the prompt and the mask one at a time.
+*Engines.* Outlines @outlines, XGrammar @xgrammar and llguidance @llguidance already keep model output inside a schema. My engine
+stores the vocabulary the way llguidance does.
 
-*Finding wrong fields.* This is not a new task. ExtractConf trains boosted trees on token probabilities, whether the value is
-in the source and agreement between two calls, on invoice images @extractconf. CONSTRUCT scores fields without training
-data @construct. Srivastava et al. find the lowest token probability a strong signal for vision-language models, and asking the
-model close to useless @wrong. What I add is a test on small text models under constrained decoding, with schemas
-held out, a second model, and one new group of features: how much probability the mask removed.
+*Does blocking hurt?* People disagree. Blocking tokens one step at a time does change what the model would have said @gad. One paper reports large losses for
+small models @tax. Another says those losses come from comparing different prompts @harmful. So I change one thing at a time.
 
-= The engine
+*Finding wrong values.* This has been done before. ExtractConf trains a similar checker on invoice images @extractconf, CONSTRUCT
+scores fields without training data @construct, and Srivastava et al. found that the lowest token probability is a strong sign for models that
+read images @wrong. I test the idea on small text models with forced JSON, on schemas kept out of training and on a second model. I also try one new
+signal: how much probability was blocked.
 
-A schema is compiled in two steps. Python turns it into a nondeterministic automaton over bytes. Rust makes that
-deterministic by subset construction. At decoding time, Rust walks a trie of the vocabulary from the current state and
-returns the allowed tokens, and keeps the mask for the next visit to the same state. When the token budget is nearly used up,
-the shortest ending that completes the document is written instead.
+= How the engine works
 
-Most states inside a string allow nearly every token. Tokens that are plain text are therefore grouped by length and
-allowed in one go, which cut the 99th percentile mask time from 1,487 µs to 38 µs on 50 schemas.
+The engine turns a schema into a state machine. Each state knows which characters can come next. While the model writes, Rust code looks up
+which tokens fit the current state and blocks the rest. It remembers the answer, so coming back to the same state is almost free. If the model is about
+to run out of room, the engine writes the shortest valid ending.
+
+Inside a string, nearly every token is allowed, which made those lookups slow. Allowing plain text tokens in groups fixed that. The slowest 1% of
+lookups went from 1,487 µs to 38 µs on 50 schemas.
 
 #let ok = coverage.filter(r => r.why == none).len()
-The engine supports #ok of #coverage.len() schemas (#pct(ok / coverage.len())%) in JSONSchemaBench @bench. It refuses the rest
-with a reason. The most common one is `pattern`. Recursion is not supported. Objects are written with their declared keys, in order.
+The engine handles #ok of the #coverage.len() schemas in JSONSchemaBench (#pct(ok / coverage.len())%) @bench. For the others it says why
+not. The most common reason is `pattern`. It does not support schemas that refer to themselves, and it always writes the keys in the order of the schema.
 
 #let engine(name, key) = fix(mid(speed.at(name).at(key)), 2)
 #figure(
   table(columns: 5, align: (left, right, right, right, right),
     table.hline(),
-    [], [compile p50 (ms)], [compile p99 (ms)], [mask p50 (µs)], [mean per token (µs)],
+    [], [typical setup (ms)], [slowest 1% of setups (ms)], [typical lookup (µs)], [average per token (µs)],
     table.hline(stroke: 0.5pt),
-    ..("vernier", "xgrammar", "llguidance").map(n => (
-      n, engine(n, "compile p50 ms"), engine(n, "compile p99 ms"), engine(n, "mask p50 us"),
+    ..(("vernier", "Vernier"), ("xgrammar", "XGrammar"), ("llguidance", "llguidance")).map(((n, label)) => (
+      label, engine(n, "compile p50 ms"), engine(n, "compile p99 ms"), engine(n, "mask p50 us"),
       engine(n, "compile + all masks, mean per token us"))).flatten(),
     table.hline()),
-  caption: [Median of three runs on #speed.schemas schemas that all three engines accept. The last column includes compiling. 4 cores of an Intel
-    Xeon. xgrammar 0.2.9, llguidance 1.11.0.],
+  caption: [Speed on #speed.schemas schemas that all three engines accept, one document each. The last column includes setup. Typical means the median. 4 cores of an Intel
+    Xeon, XGrammar 0.2.9, llguidance 1.11.0.],
 ) <speed>
 
-Vernier is faster than XGrammar overall on these schemas because it compiles faster, and slower than llguidance (@speed). Both
-also handle recursive grammars, which mine does not.
+Vernier is faster than XGrammar in this test mainly because its setup is quicker (@speed). If one schema is used many times, the gap gets smaller. llguidance
+is faster than both. XGrammar and llguidance also support schemas that refer to themselves.
 
-= Setup
+= How I tested it
 
-*Models.* Qwen2.5-0.5B-Instruct, with Qwen2.5-1.5B-Instruct as the second model @qwen. Both run in bfloat16 on a CPU.
+*Models.* Qwen2.5-0.5B-Instruct for most tests and Qwen2.5-1.5B-Instruct as the second model @qwen, both on a CPU.
 
-*Data.* The Structured Output Benchmark (SOB) has Wikipedia paragraphs, almost every record with its own schema @sob. CORD has
-receipts @cord. I also generate short business messages with eight schemas, two of them only in the test set. SOB's
-published splits share texts, so I group records that share a text or schema and split again. The sizes for training,
-validation and test are 1,200/200/600 (SOB), 500/96/96 (CORD) and 400/100/300 (synthetic).
-
-*Scoring.* A field is a leaf of the gold JSON. Text is compared after normalising case, spaces and outer punctuation, numbers as
-numbers. Gold text over 60 characters is not scored.
-
-*Arms.* The main comparison is the same prompt with and without the mask. Four more arms change the output format, the
-layout, whether the schema is in the prompt, and whether the model may reason first.
-
-*Detector.* One row per field with 25 features in seven groups: token probability, entropy, gap between the first two choices,
-blocked probability, field type, length, and whether the value is in the source text. Logistic regression and boosted trees were tuned
-on validation, and boosted trees won. Baselines are the mean and the lowest token probability, agreement over five samples,
-asking the model if the field is right, and the item number in a list.
-
-*Statistics.* 95% intervals come from 10,000 paired bootstrap resamples over documents. Three main tests were named in
-advance and are Holm corrected @holm. The rest is exploratory. The detector was fixed before the test
-set was generated, and scored on it once. The checks added later are exploratory.
-
-*A change of metric.* On validation, three answers that got stuck repeating list items supplied a quarter of the unseen-schema fields.
-All were wrong and easy to spot, and they lifted the detector from 0.82 to 0.89 AUROC. Before generating any test answers, I limited the main metric to
-fields of finished answers that exist in the gold document.
-
-= Results
-
-== Blocking tokens does not hurt
-
-#let pair(a, b, group: "all") = rq1.pairs.find(r => r.a == a and r.b == b and r.at("set") == group)
-#let points(r) = [#pct(r.diff) points (95% interval #pct(r.lo) to #pct(r.hi))]
-#let m = level("masked")
-#figure(image("figures/accuracy-0.5b-" + split + ".svg", width: 80%),
-  caption: [Field accuracy of the 0.5B model on #m.docs test documents, #m.fields fields.]) <accuracy>
-
-With the same prompt, blocking raises field accuracy by #points(pair("masked", "prompted")), Holm corrected p = #fix(tests.at(0).at("p holm"), 3).
-Only #pct(level("prompted").valid)% of the answers without the mask are valid.
-
-The gain seems to come from those invalid answers. On the #level("masked", group: "prompted was valid").docs documents where the unmasked answer was valid, the difference is
-#points(pair("masked", "prompted", group: "prompted was valid")). On the other #level("masked", group: "prompted was not valid").docs it is
-#points(pair("masked", "prompted", group: "prompted was not valid")). I added this split after seeing the main number, so it is exploratory.
-
-What the model is asked matters more than what it is allowed to write (@accuracy). Leaving the schema out of the prompt changes accuracy by
-#points(pair("masked_bare", "masked")), and reasoning first by #points(pair("reason", "masked")). This agrees with Nguyen et al. @harmful. I do
-not see the large loss of The Constraint Tax @tax, but its tasks and prompts are different.
-
-== Some wrong fields can be found
-
-#figure(image("figures/detection-0.5b-" + split + ".svg", width: 100%),
-  caption: [How well each method ranks wrong fields above right ones, with 95% intervals.]) <detection>
-
-#let trees = part("unseen schemas", "boosted trees")
-#let low = part("unseen schemas", "min probability")
-On unseen schemas the detector reaches an AUROC of #fix(trees.auroc, 3), against #fix(low.auroc, 3) for the best baseline, the lowest token
-probability (@detection). The difference is #fix(trees.diff, 3) (#fix(trees.at("diff lo"), 3) to #fix(trees.at("diff hi"), 3), Holm corrected p < 0.001). It is a
-real gain and a small one. Checking the 10% most doubtful fields finds #pct(trees.at("caught at 10%"))% of the errors, against
-#pct(low.at("caught at 10%"))%. Asking the model is no better than guessing (#fix(part("unseen schemas", "ask the model").auroc, 2)).
-
-On schemas seen in training the detector is much better: #fix(part("seen schemas", "boosted trees").auroc, 3) against #fix(part("seen schemas", "min probability").auroc, 3).
-Part of that gap is the data and not the schema, because most unseen schemas are from SOB. Within the synthetic set, where the kind of text is the same,
-it scores #fix(part("synth seen", "boosted trees").auroc, 3) on seen schemas and #fix(part("synth held out", "boosted trees").auroc, 3) on held-out ones. The held-out schemas may also be harder, but this
-suggests training the detector on the schema you will use, if you can.
-
-The detector does not only pick out hard documents. Inside SOB documents that have both right and wrong fields
-(#checks.at("sob documents with right and wrong fields") of them), its mean AUROC is #fix(checks.at("mean AUROC inside a document").at("boosted trees"), 3), against
-#fix(checks.at("mean AUROC inside a document").at("min probability"), 3) for the lowest token probability.
-
-#figure(image("figures/reliability-0.5b-" + split + ".svg", width: 42%),
-  caption: [Predicted against real share of wrong fields, all schemas, ten equal groups. Both methods are scaled on validation.]) <reliability>
-
-The predicted chances are roughly right (@reliability), but on unseen schemas the calibration error of the detector is #fix(trees.ece, 3), slightly worse than
-#fix(low.ece, 3) for the lowest token probability.
-
-== Which features matter
-
-#let groups = ("probability", "entropy", "gap", "blocked", "field", "length", "source")
-#let drop(name, g) = { let r = part(name, "without " + g); [#fix(r.diff, 3)] }
-#figure(
-  table(columns: 5, align: (left, right, right, right, right),
-    table.hline(),
-    [group removed], [unseen], [unseen, SOB only], [held-out synthetic], [seen],
-    table.hline(stroke: 0.5pt),
-    ..groups.map(g => (g, drop("unseen schemas", g), drop("unseen schemas, public only", g), drop("synth held out", g),
-      drop("seen schemas", g))).flatten(),
-    table.hline()),
-  caption: [Change in AUROC when one group of features is removed and the detector is trained again.],
-) <ablation>
-
-#let b = tests.at(2)
-#let bs = part("unseen schemas, public only", "without blocked")
-Blocked probability was the group I made a claim about. It adds #fix(b.diff, 3) AUROC on unseen schemas (#fix(b.lo, 3) to #fix(b.hi, 3), Holm corrected p < 0.001). That
-number hides a split: all of it comes from the two synthetic schemas I wrote, and on SOB it adds nothing (@ablation). It
-helps on CORD, whose schema was seen in training, where removing it changes AUROC by #fix(part("cord", "without blocked").diff, 3). So I would
-not claim that blocked probability helps in general. No single group carries the detector, since they overlap.
-
-== What goes wrong
+*Documents.* Three kinds: short Wikipedia texts from SOB, where almost every text has its own schema @sob, receipts from CORD @cord, and short business
+messages that I generated from eight schemas. Two of those eight appear only in the test set. SOB's own splits share some texts, so I split it again with no text or schema in two splits.
 
 #figure(
   table(columns: 4, align: (left, right, right, right),
     table.hline(),
-    [type], [fields], [share], [flagged],
+    [], [training], [validation], [test],
+    table.hline(stroke: 0.5pt),
+    [SOB], [1,200], [200], [600],
+    [CORD], [500], [96], [96],
+    [generated], [400], [100], [300],
+    table.hline()),
+  caption: [Number of documents.],
+)
+
+*What counts as right.* Each value is compared with the correct answer. Capital letters, extra spaces and punctuation at the ends are ignored. Values longer than 60
+characters are not scored.
+
+*The checker.* It is a set of boosted decision trees that looks at 25 signals for each value. Some examples are how sure the model was, how close its
+second choice was, how long the value is, and whether the value appears in the text. I compare it with five simple methods: the average and the lowest token probability,
+asking the model five times and counting how often it agrees, asking the model if the value is right, and the value's position in a list.
+
+*Keeping it fair.* I finished the checker before generating any test answers and scored it on them once. I named three main tests in advance and corrected them for being
+three @holm. Everything else is extra and should be read with more care. The ranges in this report are 95% intervals from resampling the documents 10,000 times.
+
+*One change along the way.* On the validation data, three answers got stuck repeating themselves and made up a quarter of the values for new schemas. They were all wrong and easy
+to spot, which made the checker look better than it was (0.89 instead of 0.82). So before generating the test answers, I decided to count only values from finished answers that
+also exist in the correct answer.
+
+= Results
+
+== Forcing valid JSON does not hurt
+
+#figure(image("figures/accuracy-0.5b-" + split + ".svg", width: 80%),
+  caption: [Correct fields for the 0.5B model on #m.docs test documents (#m.fields fields).]) <accuracy>
+
+With the same prompt, correct fields went from #pct(level("prompted").accuracy)% to #pct(m.accuracy)% when I turned blocking on. That is #pct(gain.diff) points (range #range(gain), corrected
+p = #fix(tests.at(0).at("p holm"), 3)). Without blocking, only #pct(level("prompted").valid)% of the answers were valid JSON.
+
+#let good = pair("masked", "prompted", group: "prompted was valid")
+#let bad = pair("masked", "prompted", group: "prompted was not valid")
+The gain seems to come from repairing the broken answers. On the #level("masked", group: "prompted was not valid").docs documents where the answer was not valid without blocking,
+it added #pct(bad.diff) points (#range(bad)). On the other #level("masked", group: "prompted was valid").docs it made no clear difference (#pct(good.diff), #range(good)). I
+only looked at this split after seeing the main result.
+
+#let bare = pair("masked_bare", "masked")
+#let reason = pair("reason", "masked")
+The prompt mattered more than the blocking (@accuracy). Leaving the schema out of the prompt cost #fix(calc.abs(100 * bare.diff), 1) points, and letting the model reason first cost
+#fix(calc.abs(100 * reason.diff), 1). This fits the paper that blames the prompts @harmful. I did not see the large losses in @tax, but that paper used different tasks and prompts.
+
+== The checker finds some of the wrong values
+
+I measure this with AUROC. Take one wrong value and one right value at random. AUROC is how often the method finds the wrong one more doubtful. Guessing gives 0.5 and a perfect
+method gives 1.
+
+#figure(image("figures/detection-0.5b-" + split + ".svg", width: 100%),
+  caption: [How well each method tells wrong values from right ones, with 95% ranges. Logistic regression is a simpler version of the checker.]) <detection>
+
+On schemas it had never seen, the checker scored #fix(trees.auroc, 3). The best simple method, the lowest token probability, scored #fix(low.auroc, 3) (@detection). The gain of
+#fix(trees.diff, 3) is real (range #fix(trees.at("diff lo"), 3) to #fix(trees.at("diff hi"), 3), corrected p < 0.001) but small. In practice, if you check the 10% most
+doubtful values, you find #pct(trees.at("caught at 10%"))% of the mistakes instead of #pct(low.at("caught at 10%"))%. Asking the model if it was right was no better than guessing
+(#fix(part("unseen schemas", "ask the model").auroc, 2)).
+
+On schemas it had seen in training, the checker did much better: #fix(part("seen schemas", "boosted trees").auroc, 3) against #fix(part("seen schemas", "min probability").auroc, 3).
+Some of that is because the documents are different. On the generated messages alone, it scored #fix(part("synth seen", "boosted trees").auroc, 3) on known schemas and
+#fix(part("synth held out", "boosted trees").auroc, 3) on new ones, though the new ones may also just be harder. If you can, train it on the schema you plan to use.
+
+The checker is not only finding hard documents. Inside the #checks.at("sob documents with right and wrong fields") SOB documents that had both right and wrong values, it scored
+#fix(checks.at("mean AUROC inside a document").at("boosted trees"), 3) on average, against #fix(checks.at("mean AUROC inside a document").at("min probability"), 3) for the lowest token
+probability.
+
+#figure(image("figures/reliability-0.5b-" + split + ".svg", width: 42%),
+  caption: [Predicted chance of being wrong against how often values were really wrong, in ten equal groups, all schemas.]) <reliability>
+
+The chances it gives are about right (@reliability). On new schemas they are off by #fix(trees.ece, 3) on average, a little worse than the #fix(low.ece, 3) of the lowest token
+probability.
+
+== Which signals matter
+
+#let names = ("probability": "token probability", "entropy": "spread over choices", "gap": "gap to second choice", "blocked": "blocked probability", "field": "type of field",
+  "length": "length", "source": "found in the text")
+#let drop(name, g) = { let r = part(name, "without " + g); [#fix(r.diff, 3)] }
+#figure(
+  table(columns: 5, align: (left, right, right, right, right),
+    table.hline(),
+    [signals removed], [new schemas], [new, SOB only], [new, generated only], [known schemas],
+    table.hline(stroke: 0.5pt),
+    ..names.pairs().map(((g, label)) => (label, drop("unseen schemas", g), drop("unseen schemas, public only", g), drop("synth held out", g),
+      drop("seen schemas", g))).flatten(),
+    table.hline()),
+  caption: [Change in AUROC when I remove one group of signals and train again. A minus means the checker got worse.],
+) <ablation>
+
+#let b = tests.at(2)
+I expected the blocked probability to be a good sign: if the model wanted to write something it was not allowed to, maybe the value is wrong. It did add
+#fix(b.diff, 3) on new schemas (range #fix(b.lo, 3) to #fix(b.hi, 3), corrected p < 0.001). But all of that comes from the two schemas I wrote myself. On the public SOB
+schemas it adds nothing (@ablation). It did help on receipts, which the checker had seen in training: without it the score there changes by #fix(part("cord", "without blocked").diff, 3).
+So I would not say it helps in general. No group matters much alone, because the signals overlap.
+
+== What kind of mistakes there are
+
+#figure(
+  table(columns: 4, align: (left, right, right, right),
+    table.hline(),
+    [mistake], [fields], [share], [flagged],
     table.hline(stroke: 0.5pt),
     ..errors.types.map(t => (t.type, str(t.count), pct(t.share) + "%",
       if t.flagged == none { "–" } else { str(calc.round(100 * t.flagged)) + "%" })).flatten(),
     table.hline()),
-  caption: [All #errors.wrong wrong fields of the masked arm, sorted by rules in `experiments/errors.py`. Flagged means the detector's raw score is above 0.5. A field that
-    was left out has no score.],
+  caption: [All #errors.wrong wrong fields with blocking on, sorted by the rules in `experiments/errors.py`. Flagged means the checker's raw score was above 0.5. A value that was left
+    out has no score.],
 ) <errors>
 
-About half of the errors are copied from the wrong place (@errors): the value is in the text, or belongs to another field. The detector
-flags only some of those, because the model is often sure of them. Values that are not in the text are caught more often. Wrong true/false answers and wrong nulls are
-almost never flagged. Some errors are only errors under exact matching, such as "Western" for "Westerns". One item left out of a list also shifts
-every item after it: #checks.at("right value at another position") of the #checks.at("wrong list fields") wrong list fields have the right value at another position.
+About half of the mistakes are values taken from the wrong place (@errors). They are in the text, or belong to another field. The checker misses many of these because
+the model was sure of them. It is better at catching values that are not in the text at all. It almost never catches a wrong true/false.
 
-== A second model
+Some mistakes are only the strict scoring, like "Western" instead of "Westerns". And if the model skips one item in a list, every item after it counts as wrong:
+#checks.at("right value at another position") of the #checks.at("wrong list fields") wrong list values were right but in another position.
 
-#let big(name, method) = rq3b.results.find(r => r.part == name and r.method == method)
+== A bigger model
+
 #let big-pair = rq1b.pairs.find(r => r.a == "masked" and r.b == "prompted" and r.at("set") == "all")
 #let big-arm(arm) = rq1b.levels.find(r => r.arm == arm and r.at("set") == "all")
-#let bt = big("unseen schemas", "boosted trees")
-I ran the 1.5B model on every third test document (#big-arm("masked").docs). Blocking changes its field accuracy from #pct(big-arm("prompted").accuracy)% to
-#pct(big-arm("masked").accuracy)%, a difference of #pct(big-pair.diff) points (#pct(big-pair.lo) to #pct(big-pair.hi)). The interval includes zero and rules out the 2-point loss I looked for.
+I ran the 1.5B model on every third test document (#big-arm("masked").docs). Blocking took correct fields from #pct(big-arm("prompted").accuracy)% to
+#pct(big-arm("masked").accuracy)%. The difference of #pct(big-pair.diff) points could be chance (range #range(big-pair)), but a loss of 2 points, which is what I was looking for, is
+unlikely.
 
 #figure(
   table(columns: 5, align: (left, right, right, right, right),
     table.hline(),
-    [schemas], [fields], [lowest token probability], [detector], [difference],
+    [schemas], [fields], [lowest token probability], [checker], [difference],
     table.hline(stroke: 0.5pt),
     ..("unseen schemas", "unseen schemas, public only", "synth held out", "seen schemas", "cord").map(n => {
       let d = big(n, "boosted trees")
-      ((("unseen schemas": "unseen", "unseen schemas, public only": "unseen, SOB only", "synth held out": "unseen, synthetic only", "seen schemas": "seen",
-        "cord": "seen, CORD only").at(n)), str(d.fields), fix(big(n, "min probability").auroc, 3), fix(d.auroc, 3),
+      ((("unseen schemas": "new", "unseen schemas, public only": "new, SOB only", "synth held out": "new, generated only", "seen schemas": "known",
+        "cord": "known, receipts only").at(n)), str(d.fields), fix(big(n, "min probability").auroc, 3), fix(d.auroc, 3),
        [#fix(d.diff, 3) (#fix(d.at("diff lo"), 3) to #fix(d.at("diff hi"), 3))])
     }).flatten(),
     table.hline()),
-  caption: [AUROC on answers of the 1.5B model. The detector was trained only on answers of the 0.5B model.],
+  caption: [AUROC on answers from the 1.5B model. The checker was trained only on answers from the 0.5B model.],
 ) <second>
 
-The detector works on this model without being trained again (@second). On unseen schemas its lead is #fix(bt.diff, 3). What it learned about one schema carries over less well: on
-CORD it falls from #fix(part("cord", "boosted trees").auroc, 3) to #fix(big("cord", "boosted trees").auroc, 3), and agreement over five samples does better there
-(#fix(big("cord", "agreement").auroc, 3)). Blocked probability does not help here either. On seen schemas the detector is better without it, by #fix(big("seen schemas", "without blocked").diff, 3).
-
+The checker still worked without being trained again (@second). On new schemas it scored #fix(bt.auroc, 3), which is #fix(bt.diff, 3) better than the lowest token probability. What it had
+learned about receipts did not carry over as well. There it dropped from #fix(part("cord", "boosted trees").auroc, 3) to #fix(big("cord", "boosted trees").auroc, 3), and asking the
+model five times did better (#fix(big("cord", "agreement").auroc, 3)). Blocked probability did not help here either. On known schemas the checker was better without it, by
+#fix(big("seen schemas", "without blocked").diff, 3).
 
 = Limits
 
-- Two small models of one family, on a CPU. Nothing here says what happens with larger models.
-- The texts are short, at most 1,380 prompt tokens, and SOB keeps only schemas my engine supports. That leaves about one record in five.
-- Exact match counts some correct answers as wrong. The detector learns those rules along with real errors.
-- List items are matched by position, which is harsh on lists with no natural order.
-- The main metric leaves out fields that do not exist in the gold document. With every field included the detector scores
-  #fix(part("unseen schemas, every field", "boosted trees").auroc, 3) on unseen schemas, against #fix(part("unseen schemas, every field", "min probability").auroc, 3) for the lowest token probability.
-- The detector cannot flag a value that the model left out.
-- The synthetic texts and schemas are my own, so results on them say little about real documents.
+- I tested two small models from the same family. Larger models may behave differently.
+- The texts are short, and from SOB I could only use schemas my engine supports, about one in five records.
+- The scoring is strict, so some answers a person would accept count as wrong. The checker learns that strictness too.
+- List items are compared by position, which is harsh when the order does not matter.
+- The main score leaves out values that do not exist in the correct answer. With those included, the checker scores
+  #fix(part("unseen schemas, every field", "boosted trees").auroc, 3) on new schemas, against #fix(part("unseen schemas, every field", "min probability").auroc, 3) for the lowest token probability.
+- The checker cannot warn about a value the model left out.
+- I wrote the generated messages and their schemas myself, so those results say little about real documents.
 
 #bibliography("refs.yml", style: "ieee", title: "References")
