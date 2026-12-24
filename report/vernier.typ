@@ -2,6 +2,8 @@
 #let read-json(name) = json("../results/" + name + ".json")
 #let rq1 = read-json("rq1-0.5b-" + split)
 #let rq3 = read-json("rq3-0.5b-" + split)
+#let rq1b = read-json("rq1-1.5b-" + split)
+#let rq3b = read-json("rq3-1.5b-" + split)
 #let tests = read-json("main-tests-0.5b-" + split)
 #let errors = read-json("errors-0.5b-" + split)
 #let checks = read-json("checks-0.5b-" + split)
@@ -33,7 +35,17 @@
   zaenae
 ]
 
-// ABSTRACT
+#let unseen = rq3.results.filter(r => r.part == "unseen schemas")
+#let headline = unseen.find(r => r.method == "boosted trees")
+#let simple = unseen.find(r => r.method == "min probability")
+#let mask-gain = rq1.pairs.find(r => r.a == "masked" and r.b == "prompted" and r.at("set") == "all")
+#pad(x: 1cm)[
+  *Abstract.* Constrained decoding makes a language model write JSON that fits a schema, but not JSON that is right. On
+  #level("masked").docs documents and a 0.5B model, blocking tokens does not cost accuracy: with the same prompt, #pct(mask-gain.diff) points more fields are right
+  (95% interval #pct(mask-gain.lo) to #pct(mask-gain.hi)). I then train a small detector that gives each field a chance of being wrong. On schemas it has not
+  seen, it reaches an AUROC of #fix(headline.auroc, 3), against #fix(simple.auroc, 3) for the lowest token probability, and it keeps its lead on a 1.5B model it was
+  not trained on. The gain is small. A new feature, the probability removed by the mask, does not help on public data.
+]
 
 = Problem
 
@@ -210,7 +222,34 @@ flags only some of those, because the model is often sure of them. Values that a
 almost never flagged. Some errors are only errors under exact matching, such as "Western" for "Westerns". One item left out of a list also shifts
 every item after it: #checks.at("right value at another position") of the #checks.at("wrong list fields") wrong list fields have the right value at another position.
 
-// TRANSFER
+== A second model
+
+#let big(name, method) = rq3b.results.find(r => r.part == name and r.method == method)
+#let big-pair = rq1b.pairs.find(r => r.a == "masked" and r.b == "prompted" and r.at("set") == "all")
+#let big-arm(arm) = rq1b.levels.find(r => r.arm == arm and r.at("set") == "all")
+#let bt = big("unseen schemas", "boosted trees")
+I ran the 1.5B model on every third test document (#big-arm("masked").docs). Blocking changes its field accuracy from #pct(big-arm("prompted").accuracy)% to
+#pct(big-arm("masked").accuracy)%, a difference of #pct(big-pair.diff) points (#pct(big-pair.lo) to #pct(big-pair.hi)). The interval includes zero and rules out the 2-point loss I looked for.
+
+#figure(
+  table(columns: 5, align: (left, right, right, right, right),
+    table.hline(),
+    [schemas], [fields], [lowest token probability], [detector], [difference],
+    table.hline(stroke: 0.5pt),
+    ..("unseen schemas", "unseen schemas, public only", "synth held out", "seen schemas", "cord").map(n => {
+      let d = big(n, "boosted trees")
+      ((("unseen schemas": "unseen", "unseen schemas, public only": "unseen, SOB only", "synth held out": "unseen, synthetic only", "seen schemas": "seen",
+        "cord": "seen, CORD only").at(n)), str(d.fields), fix(big(n, "min probability").auroc, 3), fix(d.auroc, 3),
+       [#fix(d.diff, 3) (#fix(d.at("diff lo"), 3) to #fix(d.at("diff hi"), 3))])
+    }).flatten(),
+    table.hline()),
+  caption: [AUROC on answers of the 1.5B model. The detector was trained only on answers of the 0.5B model.],
+) <second>
+
+The detector works on this model without being trained again (@second). On unseen schemas its lead is #fix(bt.diff, 3). What it learned about one schema carries over less well: on
+CORD it falls from #fix(part("cord", "boosted trees").auroc, 3) to #fix(big("cord", "boosted trees").auroc, 3), and agreement over five samples does better there
+(#fix(big("cord", "agreement").auroc, 3)). Blocked probability does not help here either. On seen schemas the detector is better without it, by #fix(big("seen schemas", "without blocked").diff, 3).
+
 
 = Limits
 

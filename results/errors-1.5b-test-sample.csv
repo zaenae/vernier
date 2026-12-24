@@ -1,0 +1,151 @@
+id,set,path,type,gold,got,doubt
+1f3a1f5c7d6cb628,sob,plant_location_township,too long or too short,East Hanover Township,East Hanover,0.3745945676998967
+synth-expense-578,synth,paid_on,wrong value not in the text,2025-02-26,2620-02-25,0.9948599436733315
+c39c590b644fa9f5,sob,media_appearances[1],wrong value from the text,Space Ghost's Musical Bar-B-Que,Space Ghost Coast to Coast,0.5627444575460064
+84f255b84d63634a,sob,co_writers[0],value of another field,Bong,Bong Joon-ho,0.27255950212798113
+synth-order-740,synth,deliver_by,wrong value not in the text,2025-06-22,2260-06-20,0.9980620560509256
+synth-expense-572,synth,claims[2].type,left out,hotel,,
+f8e732974b3b80ba,sob,players[7].name,too long or too short,Alfredo Cuadrado Freire,Alfredo Cuadrado Fre,0.7713230146655404
+ce2726e2afdf5509,sob,entities_located[0],wrong value from the text,Greeneville Astros,Pioneer Park,0.5587433215928865
+cord-test-51,cord,tax,wrong value from the text,"30,365",10%,0.7185416564763472
+3c3d6e1c1c4448d1,sob,starring_actress.best_known_role.character_name,small spelling change,"Lieutenant Kara ""Starbuck"" Thrace",Lieutenant Kara 'Starbuck' Thrace,0.6339127378957324
+ad9e5815d2590a7a,sob,town_description,too long or too short,small medieval town,"Kitzbühel is a small medieval town situated along the river Kitzbuhler Ache in Tyrol, Austria",0.9856349080193497
+c2dfac073e5b59db,sob,recited_content,wrong value not in the text,all the chemical elements,"The elements known at the time of writing, up to number 102, nobelium.",0.9992414568795338
+cord-test-33,cord,tax,value of another field,"19,557","67,000",0.4822756559885096
+7070bcaf4bfb67ff,sob,aboriginal_group_name,too long or too short,Gumbaynggir,Gumbaynggirr,0.20211964424331796
+12f5f3ec96eb040c,sob,proximity_detail,too long or too short,near the start of the A17 Sleaford bypass,The village is near the start of the A17 Sleaford bypass.,0.9249690563635434
+33cd6ec2b8cafb18,sob,person_two_occupations[1],wrong value from the text,conductor,musician,0.7466804006918789
+b38dfc86cf02700a,sob,is_exact_count,wrong true/false,False,True,0.3371721341871639
+69f09ff5ac1fe22e,sob,route_information.direction_from_route,too long or too short,north,north of,0.6509928319931209
+837b3293dc3d4ea6,sob,restaurant_name,wrong value from the text,The 1686 House,Oceanique,0.4176988618618258
+c33e66a00acd627f,sob,legislative_house_served.name,wrong value from the text,Mississippi State Senate,Mississippi House of Representatives,0.25166802047521136
+synth-stock-611,synth,warehouse,too long or too short,Porto,Porto warehouse,0.1539752094218041
+cord-test-59,cord,items[4].name,wrong value from the text,Kailan 2 Rasa,1 Kailan,0.5874536243930694
+cord-test-59,cord,items[8].count,value of another field,1,3 pcs,0.6660581834389928
+bb80f24508bd57f0,sob,co_star_details.relationship,too long or too short,co-star in Key & Peele,co-star,0.38174237864089283
+cord-test-60,cord,items[1].count,value of another field,2x,14,0.5302928260998876
+b28106fad64622ec,sob,subject_of_film.notable_invention.key_materials[0],value of another field,natural materials,earth-packed tires,0.20034400113551495
+cord-test-51,cord,items[3].name,too long or too short,(TA) NASI GORENG,NASI GORENG,0.26496616094253683
+cord-test-53,cord,items[2].name,value of another field,Mineral Water,SOTO KUDUS,0.2709166819040993
+cord-test-61,cord,items[1].price,value of another field,"8,000","6,500",0.40145220941770016
+92c57e18782f9306,sob,film_details.genre,too long or too short,adventure,French adventure film,0.22843538661647464
+f8e732974b3b80ba,sob,player_count,wrong value from the text,8,6,0.7339001982691208
+57710a703164af6c,sob,composer_details.role,wrong value from the text,compose the score and soundtrack,composer and producer,0.7894691296217208
+38e46924b28143ef,sob,common_occupation,value of another field,director,film director,0.3975940573961063
+cord-test-61,cord,total,wrong value from the text,"24,500",,
+cord-test-92,cord,items[0].price,wrong value from the text,"240,000",60.000,0.6262591113755674
+33cd6ec2b8cafb18,sob,person_two_name,value of another field,Carl Maria von Weber,Modest Mussorgsky,0.1121033799064125
+0a7f40abe0542824,sob,pornographic_actor_details.role_type,wrong value from the text,cameo,star,0.1392117944091271
+c39c590b644fa9f5,sob,character_description,too long or too short,catlike alien space pirate,A catlike alien space pirate,0.787520465609952
+33cd6ec2b8cafb18,sob,person_two_occupations[3],left out,guitarist,,
+29f95c499fa2ebb7,sob,instructor_notable_students[2],value of another field,Finola Hughes,Peta Wilson,0.21138333211836935
+11f5f80020d71ca1,sob,common_features[0].feature_type,value of another field,country,administrative_level,0.5901885605039192
+cord-test-40,cord,tax,made up a value for an empty field,,null,0.9423731591237643
+synth-stock-557,synth,warehouse,too long or too short,Leeds,Leeds warehouse,0.10001138176153308
+0e82904121ee1b06,sob,universe_name,too long or too short,Cosmere universe,Cosmere,0.26643637178273677
+ab1168c123a6015e,sob,estate_situated_in_aonb,value of another field,Chiltern Hills,Ashridge Estate,0.7944274498224863
+23afad7b12bdf4ed,sob,aliases[1],wrong value from the text,Alexander Razborov,Boris Trakhtenbrot,0.4778531101548347
+a0da1c05ca717741,sob,bird_species,wrong value from the text,Cockatoo,Macaw,0.4277825224989343
+7070bcaf4bfb67ff,sob,traditional_living_area,too long or too short,"area contiguous with Coffs Harbour, New South Wales","the area contiguous with Coffs Harbour, New South Wales",0.4899299431524435
+synth-stock-539,synth,warehouse,too long or too short,Porto,Porto warehouse,0.44677952266239435
+e125e712f59c66ad,sob,starring_actress.name,small spelling change,Danielle Nicole Panabaker,Danielle Panabaker,0.054474805313603346
+aa46acbc73c65190,sob,mutual_occupation_industry,too long or too short,films,Film,0.9522371885489537
+e8a3447b980635f1,sob,geographical_relationship.reference_point,wrong value from the text,Lake Michigan,Grand River,0.38744401856556127
+6c3bb84149cf58aa,sob,identified_game_name,wrong value from the text,Ouk-Khmer,Ubongo,0.05492956169778165
+cord-test-97,cord,tax,made up a value for an empty field,,null,0.9331150347906597
+4b520a4e6653f2af,sob,super_villain_identity,value of another field,Malice,Polaris,0.3829646036369181
+cord-test-40,cord,items[0].price,wrong value from the text,"54,000","27,000",0.7645498697978756
+7b0ed638c6e5bf01,sob,devices_analyzed[0].device_category_from_context,too long or too short,board game,Running-fight board game,0.7181347805238811
+7070bcaf4bfb67ff,sob,language_alternative_names[1],value of another field,Kumbainggar,Kumbaingeri,0.266674032881579
+synth-booking-695,synth,phone,made up a value for an empty field,,sent from my phone,0.395885860650593
+cord-test-40,cord,subtotal,made up a value for an empty field,,"68,000",0.4229613322138119
+cord-test-97,cord,items[1].price,wrong value from the text,6.000,3 3.000,0.3359094477114895
+b745cbe2977aab40,sob,events_held[6].start_date,wrong value from the text,September 20,20 September,0.2688405834741748
+21ad4ed3b378c68e,sob,lead_singles_released_on_date[0].song_title,value of another field,Shape of You,Castle on the Hill,0.1456296530142388
+synth-stock-575,synth,warehouse,too long or too short,Lyon,Lyon warehouse,0.2610479190976988
+c4c34b8f1fadbfd6,sob,member_counts[0].band_name,small spelling change,Howlin Maggie,Howlin' Maggie,0.08108537104266
+synth-stock-527,synth,checked,wrong value not in the text,2025-03-19,1930-03-01,0.9954657977900164
+8fb4bb8fcc03c77b,sob,cities_details[1].administrative_level,too long or too short,prefecture-level city,prefecture-level,0.1804548308853384
+cord-test-1,cord,tax,made up a value for an empty field,,null,0.9178086035178316
+8e1cdc2d2072e811,sob,band_name,wrong value from the text,The Dandy Warhols,Secondhand Serenade,0.16386612381113466
+cord-test-33,cord,items[0].name,wrong value from the text,GRILLED BABY POTATO (R,1 GRILLED BABY POTATO,0.48348429710795277
+e125e712f59c66ad,sob,starring_actress.role_in_film,wrong value not in the text,best friend and love interest,starred in the film,0.9935659920545911
+c186e05c5166ff79,sob,other_known_roles[0],wrong value from the text,producer,film director,0.7143089362949301
+5c0c8e9ea7ee54e9,sob,university_type,too long or too short,coeducational university,coeducational,0.2990532272047406
+11f5f80020d71ca1,sob,common_features[0].feature_value,value of another field,People's Republic of China,prefecture-level city,0.46243389780008476
+synth-stock-587,synth,warehouse,too long or too short,Malmo,Malmo warehouse,0.3570897131162292
+cord-test-59,cord,items[0].name,too long or too short,Tahu Isi,2 Tahu Isi,0.2724813070899914
+f9015627c75998fb,sob,olympic_medal,too long or too short,gold,gold medal,0.3243860403538165
+synth-stock-509,synth,checked,wrong value not in the text,2025-09-23,2305-02-23,0.9975097072893879
+2535e51462d7885b,sob,recordings[1].artist_name,value of another field,Vijay Iyer,John Lennon,0.3876053609945571
+synth-order-770,synth,items[2].product,left out,green tea 200g,,
+03e09443d293c2fc,sob,fighter_name,value of another field,David Allen,Dillian Whyte,0.3014181638244655
+0ff05bbb7eacb6ab,sob,all_are_film_directors,wrong true/false,True,False,0.09725598862348468
+2535e51462d7885b,sob,recordings[1].recording_type,wrong value from the text,solo piano interpretation,original,0.7986140536273435
+29f95c499fa2ebb7,sob,instructor_notable_students[1],value of another field,Peta Wilson,Sasha Barrese,0.4643021074669646
+cord-test-53,cord,items[1].name,wrong value from the text,SOTO KUDUS,Nasi,0.41439218800702554
+c2dfac073e5b59db,sob,tune_source,wrong value not in the text,Major-General's Song from The Pirates of Penzance,The Pirates of Penzance by Gilbert and Sullivan,0.8175717848950881
+ff8fd6afa4f3c46f,sob,role_description,too long or too short,last operator of King's Cross Thameslink railway station,The last operator of King's Cross Thameslink railway station,0.9935334457069943
+synth-stock-545,synth,warehouse,too long or too short,Pune,Pune warehouse,0.08141373690264632
+e3d5b32cadf69eab,sob,members_identified[0].organism_name,value of another field,Kiwi,common ostrich,0.276528324024966
+cord-test-59,cord,items[2].name,wrong value from the text,Kepiting 7-8.4ons - Chilly 0.7 1,1 Kepiting,0.2879406171457721
+synth-order-794,synth,items[0].quantity,value of another field,43,31,0.31627584530642555
+synth-booking-755,synth,phone,wrong value from the text,07360199759,628  mobile 07360199759,0.8464583233004869
+11f5f80020d71ca1,sob,cities_compared[0],value of another field,Xinzhou,Binzhou,0.22642135124527316
+cord-test-37,cord,items[0].count,value of another field,1,20.000,0.3458301363215515
+f8e732974b3b80ba,sob,players[7].birth_details.place,left out,Madrid,,
+synth-expense-638,synth,paid_on,wrong value not in the text,2025-06-19,1965-06-26,0.9813745379928706
+synth-order-692,synth,items[0].product,too long or too short,USB cables,85 x USB cables,0.7831142342950405
+f8e732974b3b80ba,sob,players[7].birth_details.date,left out,2 May 1969,,
+cord-test-55,cord,change,made up a value for an empty field,,null,0.7268300474734376
+cord-test-35,cord,items[1].name,too long or too short,BANANA DONUT,1 BANANA DONUT,0.32141476919258566
+aef35c376ca4aa7b,sob,shared_production_company,wrong value from the text,Walt Disney,Pixar Animation Studios,0.7824193266096261
+cord-test-61,cord,items[2].name,wrong value from the text,LEMPER,DISC ITEM -40.000%,0.6436650582726716
+cord-test-59,cord,items[7].name,too long or too short,Nasi Putih,7 Nasi Putih,0.36049606380693994
+96551da591da655f,sob,created_works[0].roles[1],value of another field,director,writer,0.5928389709027176
+34e4d2bb97812700,sob,location_relative_to_pott_shrigley,wrong value from the text,southwest,east,0.8091659548946631
+synth-stock-569,synth,warehouse,too long or too short,Leeds,Leeds warehouse,0.19413100451141665
+0eefd59662500015,sob,company_origin_trend,too long or too short,surfwear trend,"surfwear trend originating in Orange County, California",0.7098588630868345
+synth-stock-515,synth,warehouse,too long or too short,Bristol,Bristol warehouse,0.2345092924955876
+synth-stock-635,synth,checked,wrong value not in the text,2025-10-14,1400-10-14,0.9930076554443487
+cord-test-94,cord,cash,made up a value for an empty field,,"140,063",0.07330626730612029
+cord-test-51,cord,items[0].name,too long or too short,(TA) NASI GRG TERI MEDAN,NASI GRG TERI,0.7600887952645378
+0d08369ec9889099,sob,genre,too long or too short,documentary film,Documentary,0.4637948849382534
+cord-test-64,cord,total,wrong value not in the text,16.000,66.000,0.5594113725971864
+synth-stock-617,synth,checked,wrong value not in the text,2026-03-24,2430-02-26,0.9961277081937325
+8fb4bb8fcc03c77b,sob,cities_details[0].administrative_level,too long or too short,county-level city,county-level,0.364493222803373
+939123880c7b9ceb,sob,other_notable_films[0].year,wrong value from the text,1955,1961,0.1803149753477158
+9bd9469f5490431e,sob,person.name,wrong value from the text,Natas Kaupas,Erik Brunetti,0.27327054943380175
+bb80f24508bd57f0,sob,director,wrong value from the text,Jordan Peele,Nicholas Stoller and Doug Sweetland,0.7022173107971018
+9b263c61eef53054,sob,associated_cdp.census_year,wrong value from the text,2000,2010,0.11301427780089061
+da9f55eb4bbc436e,sob,featured_actor.actor_name,wrong value from the text,Bill Burr,Kevin Costner,0.15726136109067526
+b745cbe2977aab40,sob,events_held[6].event_name,value of another field,Women's nanquan,Men's sanda 65 kg,0.36799095616733896
+cord-test-35,cord,items[3].price,wrong value from the text,"12,000",1,0.38418278115593507
+2449b9903b19d337,sob,main_actors[0].character_name,wrong value from the text,Ashley,Jimmy Venables,0.31897161277350766
+cord-test-55,cord,tax,made up a value for an empty field,,null,0.9263362712833881
+3cca22c95ac78233,sob,team_league,wrong value from the text,XFL,NFL Europe,0.3690240524879951
+939123880c7b9ceb,sob,other_notable_films[0].title,wrong value from the text,Rebel Without a Cause,The Twilight Zone,0.6123293662555825
+cord-test-24,cord,change,made up a value for an empty field,,null,0.7329972780154085
+a021fd8e8cd484cb,sob,husband_name,too long or too short,Eric IV of Denmark,King Eric IV of Denmark,0.644197676012176
+cord-test-7,cord,tax,null for a value that exists,"10,091",,0.227932425000257
+synth-order-692,synth,items[1].product,too long or too short,oak shelves,5 oak shelves,0.3273970412019879
+988aaa060b5b6819,sob,county,value of another field,Latah County,Idaho,0.5864256253250879
+92c57e18782f9306,sob,film_details.title,too long or too short,Belle and Sebastian,Belle and Sebastian (film),0.5658914543516262
+4898a590410d8ede,sob,other_works_types[1],wrong value from the text,orchestral tone poems,Pines of Rome,0.6646040413133387
+33cd6ec2b8cafb18,sob,person_two_occupations[2],left out,pianist,,
+2838c1aa4d44bfa1,sob,recipient_name,wrong value from the text,Desmond Thomas Doss,Desmond Doss,0.46514343632652805
+92c57e18782f9306,sob,question_criteria_met[0],wrong value not in the text,Margaux Châtelier appeared in it,Margaux Châtelier appeared in a 2013 French adventure film directed by Nicolas Vanier.,0.9984868791047196
+6e14e10a2924a21a,sob,locations_details[0].location_name,too long or too short,"Yushu, Jilin",Yushu,0.3447923990197705
+68b186ec3f6b3ec1,sob,person_role,wrong value from the text,director,musician,0.6130876362903095
+cord-test-6,cord,subtotal,made up a value for an empty field,,"46,000",0.03578864124811459
+aef35c376ca4aa7b,sob,country_of_origin,wrong value not in the text,American,USA,0.9456947801750482
+4bb84a4d9a578d0a,sob,philosophical_translation,wrong value from the text,happiness,flourishing,0.47236939978900877
+11f5f80020d71ca1,sob,common_features[1].feature_type,value of another field,administrative_level,country,0.7067526493346521
+cord-test-59,cord,items[7].count,wrong value from the text,7,42,0.45915595034139783
+4898a590410d8ede,sob,professions[0],too long or too short,violinist,Italian violinist,0.557172401347834
+7070bcaf4bfb67ff,sob,language_alternative_names[2],value of another field,Kumbaingeri,Gambalamam,0.6742702087687223
+cord-test-35,cord,items[2].price,wrong value from the text,"13,000",1,0.1495278137790819
+cord-test-78,cord,tax,made up a value for an empty field,,null,0.9019226853019463
+1e148c0f0a0ca698,sob,band_with_fewer_members.member_count,wrong value not in the text,2,3,0.5555391740105861
+3cca22c95ac78233,sob,team_name,wrong value from the text,Las Vegas Outlaws,Scottish Claymores,0.0791627174967943
+62ae93995cf910aa,sob,state,wrong value from the text,Montana,United States,0.24058296128802692

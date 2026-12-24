@@ -135,3 +135,5 @@ After scoring RQ3 on test:
 - A rebuild of the data did not match the splits I used. I had shortened the prompt by 20 tokens after building them, so the
   1400-token limit was really 1380 for the final prompt. The limit in `config.py` is now 1380, which gives back the same files.
   No answers or results changed.
+
+The 1.5B model was run and scored as planned, with the detector unchanged.

@@ -1,0 +1,324 @@
+{
+ "model": "1.5b",
+ "split": "test",
+ "fields": 2288,
+ "wrong": 608,
+ "types": [
+  {
+   "type": "wrong value from the text",
+   "count": 191,
+   "share": 0.31414473684210525,
+   "sob": 145,
+   "cord": 42,
+   "synth": 4,
+   "flagged": 0.43617021276595747,
+   "examples": [
+    {
+     "path": "cameo_details.co_hosted_show_with_regis",
+     "gold": "Live! with Regis and Kathie Lee",
+     "got": "Live with Kelly and Ryan"
+    },
+    {
+     "path": "entities_located[0]",
+     "gold": "Greeneville Astros",
+     "got": "Pioneer Park"
+    },
+    {
+     "path": "state",
+     "gold": "Montana",
+     "got": "United States"
+    }
+   ]
+  },
+  {
+   "type": "too long or too short",
+   "count": 135,
+   "share": 0.22203947368421054,
+   "sob": 70,
+   "cord": 29,
+   "synth": 36,
+   "flagged": 0.35555555555555557,
+   "examples": [
+    {
+     "path": "boot_name",
+     "gold": "Mercurial Vapor",
+     "got": "Nike Mercurial Vapor"
+    },
+    {
+     "path": "items[0].name",
+     "gold": "Lemon Tea (L)",
+     "got": "1 Lemon Tea (L)"
+    },
+    {
+     "path": "items[0].name",
+     "gold": "-TICKET CP",
+     "got": "TICKET CP"
+    }
+   ]
+  },
+  {
+   "type": "value of another field",
+   "count": 115,
+   "share": 0.18914473684210525,
+   "sob": 85,
+   "cord": 23,
+   "synth": 7,
+   "flagged": 0.2956521739130435,
+   "examples": [
+    {
+     "path": "items[0].count",
+     "gold": "2",
+     "got": "40.000"
+    },
+    {
+     "path": "lead_singles_released_on_date[1].song_title",
+     "gold": "Castle on the Hill",
+     "got": "Shape of You"
+    },
+    {
+     "path": "members_identified[0].characteristics[1]",
+     "gold": "native to New Zealand",
+     "got": "native to Africa"
+    }
+   ]
+  },
+  {
+   "type": "wrong value not in the text",
+   "count": 56,
+   "share": 0.09210526315789473,
+   "sob": 24,
+   "cord": 4,
+   "synth": 28,
+   "flagged": 0.9464285714285714,
+   "examples": [
+    {
+     "path": "lead_singles_released_on_date[1].release_date",
+     "gold": "6 January 2017",
+     "got": "2017-01-06"
+    },
+    {
+     "path": "comparison_result",
+     "gold": "Inula has more species than Fouquieria.",
+     "got": "Inula genus has more species."
+    },
+    {
+     "path": "birth_date",
+     "gold": "1939-06-11",
+     "got": "1161-06-11"
+    }
+   ]
+  },
+  {
+   "type": "made up a value for an empty field",
+   "count": 54,
+   "share": 0.08881578947368421,
+   "sob": 0,
+   "cord": 51,
+   "synth": 3,
+   "flagged": 0.5882352941176471,
+   "examples": [
+    {
+     "path": "change",
+     "gold": null,
+     "got": ""
+    },
+    {
+     "path": "tax",
+     "gold": null,
+     "got": "null"
+    },
+    {
+     "path": "cash",
+     "gold": null,
+     "got": "118.000"
+    }
+   ]
+  },
+  {
+   "type": "left out",
+   "count": 32,
+   "share": 0.05263157894736842,
+   "sob": 22,
+   "cord": 0,
+   "synth": 10,
+   "flagged": null,
+   "examples": [
+    {
+     "path": "events_held[8].event_name",
+     "gold": "Women's changquan",
+     "got": null
+    },
+    {
+     "path": "person_two_occupations[4]",
+     "gold": "critic",
+     "got": null
+    },
+    {
+     "path": "events_held[8].sport",
+     "gold": "Wushu",
+     "got": null
+    }
+   ]
+  },
+  {
+   "type": "wrong true/false",
+   "count": 10,
+   "share": 0.01644736842105263,
+   "sob": 10,
+   "cord": 0,
+   "synth": 0,
+   "flagged": 0.4,
+   "examples": [
+    {
+     "path": "answer",
+     "gold": true,
+     "got": false
+    },
+    {
+     "path": "legislative_house_served.has_term_limits",
+     "gold": false,
+     "got": true
+    },
+    {
+     "path": "all_are_film_directors",
+     "gold": true,
+     "got": false
+    }
+   ]
+  },
+  {
+   "type": "small spelling change",
+   "count": 9,
+   "share": 0.014802631578947368,
+   "sob": 9,
+   "cord": 0,
+   "synth": 0,
+   "flagged": 0.5555555555555556,
+   "examples": [
+    {
+     "path": "comparison_result",
+     "gold": "The Octopus card was available first.",
+     "got": "The Nol Card was available first."
+    },
+    {
+     "path": "member_counts[0].band_name",
+     "gold": "Howlin Maggie",
+     "got": "Howlin' Maggie"
+    },
+    {
+     "path": "starring_actress.best_known_role.character_name",
+     "gold": "Lieutenant Kara \"Starbuck\" Thrace",
+     "got": "Lieutenant Kara 'Starbuck' Thrace"
+    }
+   ]
+  },
+  {
+   "type": "null for a value that exists",
+   "count": 6,
+   "share": 0.009868421052631578,
+   "sob": 0,
+   "cord": 6,
+   "synth": 0,
+   "flagged": 0.0,
+   "examples": [
+    {
+     "path": "tax",
+     "gold": "-",
+     "got": null
+    },
+    {
+     "path": "tax",
+     "gold": "2,864",
+     "got": null
+    },
+    {
+     "path": "change",
+     "gold": "34.000",
+     "got": null
+    }
+   ]
+  }
+ ],
+ "most confident misses": [
+  {
+   "id": "synth-stock-599",
+   "path": "checked",
+   "type": "wrong value from the text",
+   "gold": "2025-08-13",
+   "got": "2026-11-11",
+   "doubt": 0.02042679193311657
+  },
+  {
+   "id": "cord-test-22",
+   "path": "subtotal",
+   "type": "made up a value for an empty field",
+   "gold": null,
+   "got": "40,000",
+   "doubt": 0.03407102414875734
+  },
+  {
+   "id": "cord-test-6",
+   "path": "subtotal",
+   "type": "made up a value for an empty field",
+   "gold": null,
+   "got": "46,000",
+   "doubt": 0.03578864124811459
+  },
+  {
+   "id": "d92cf9085e106d89",
+   "path": "other_band_nationality",
+   "type": "value of another field",
+   "gold": "English",
+   "got": "Scottish",
+   "doubt": 0.04238820827975653
+  },
+  {
+   "id": "cord-test-78",
+   "path": "subtotal",
+   "type": "made up a value for an empty field",
+   "gold": null,
+   "got": "30.000",
+   "doubt": 0.04669965093274248
+  },
+  {
+   "id": "synth-stock-563",
+   "path": "warehouse",
+   "type": "too long or too short",
+   "gold": "Pune",
+   "got": "Pune warehouse",
+   "doubt": 0.054082388102470534
+  },
+  {
+   "id": "e125e712f59c66ad",
+   "path": "starring_actress.name",
+   "type": "small spelling change",
+   "gold": "Danielle Nicole Panabaker",
+   "got": "Danielle Panabaker",
+   "doubt": 0.054474805313603346
+  },
+  {
+   "id": "6c3bb84149cf58aa",
+   "path": "identified_game_name",
+   "type": "wrong value from the text",
+   "gold": "Ouk-Khmer",
+   "got": "Ubongo",
+   "doubt": 0.05492956169778165
+  },
+  {
+   "id": "synth-expense-572",
+   "path": "claims[1].type",
+   "type": "value of another field",
+   "gold": "train",
+   "got": "hotel",
+   "doubt": 0.05667095512672828
+  },
+  {
+   "id": "cord-test-15",
+   "path": "subtotal",
+   "type": "made up a value for an empty field",
+   "gold": null,
+   "got": "63.000",
+   "doubt": 0.05740231596483728
+  }
+ ]
+}

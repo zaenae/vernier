@@ -1,0 +1,9 @@
+{
+ "wrong list fields": 277,
+ "right value at another position": 90,
+ "sob documents with right and wrong fields": 139,
+ "mean AUROC inside a document": {
+  "min probability": 0.8328411296936477,
+  "boosted trees": 0.8492345084970985
+ }
+}

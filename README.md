@@ -36,7 +36,9 @@ The gain over the best baseline on unseen schemas is 0.030 (0.021 to 0.040).
 **The new feature did not do much.** I expected the probability removed by the mask to be a useful sign. It adds 0.007 on unseen
 schemas, and all of that comes from synthetic schemas I wrote myself. On the public data it adds nothing.
 
-<!-- transfer -->
+**It also works on a model it was not trained on.** I ran Qwen2.5-1.5B-Instruct on 332 of the test documents and used the same detector. On unseen schemas it
+scores 0.844, against 0.805 for the lowest token probability (+0.039, 0.018 to 0.061). On receipts most of its advantage is gone (0.754, and agreement of 5
+samples gets 0.803). Blocking made no clear difference to this model's accuracy (+0.9 points, -0.6 to 2.4).
 
 **The engine** supports 5,045 of the 9,542 schemas in JSONSchemaBench (52.9%). On 50 schemas that all three engines accept, 4 cores of an Intel Xeon:
 
@@ -67,10 +69,12 @@ To rebuild the tables and figures from the saved answers:
 ```
 make data
 make tables
+make tables MODEL=1.5b
 ```
 
 `make data` downloads SOB and CORD and builds the splits. To write the answers again, run `python -m experiments.run --split test --job main`
-(then `other` and `samples`) and `python -m experiments.ask --split test`. That took about 3.5 hours on 4 CPU cores.
+(then `other` and `samples`) and `python -m experiments.ask --split test`. That took about 3.5 hours on 4 CPU cores. For the
+1.5B model, add `--model 1.5b` to each, and `--every 3` to the first one and `samples`.
 [experiments/PROTOCOL.md](experiments/PROTOCOL.md) says what was decided when, and every change since.
 
 Using the engine on its own:
