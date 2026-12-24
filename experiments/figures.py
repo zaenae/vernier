@@ -20,7 +20,7 @@ METHOD_NAMES = {"item number": "item number", "ask the model": "ask the model", 
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "text.color": INK, "axes.labelcolor": GREY,
                      "xtick.color": GREY, "ytick.color": INK, "axes.edgecolor": LINE, "axes.spines.top": False,
-                     "axes.spines.right": False, "axes.spines.left": False, "svg.fonttype": "path"})
+                     "axes.spines.right": False, "axes.spines.left": False, "svg.fonttype": "path", "svg.hashsalt": "vernier"})
 
 
 def save(fig, name):
