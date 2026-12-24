@@ -137,3 +137,17 @@ After scoring RQ3 on test:
   No answers or results changed.
 
 The 1.5B model was run and scored as planned, with the detector unchanged.
+
+## Generating the answers again
+
+About 3.5 hours on 4 CPU cores, after `make data`:
+
+```
+python -m experiments.run --split test --job main
+python -m experiments.run --split test --job other
+python -m experiments.run --split test --job samples
+python -m experiments.ask --split test
+```
+
+For the 1.5B model, add `--model 1.5b` to each, and `--every 3` to `main` and `samples`. Its tables come from
+`make tables MODEL=1.5b`.
