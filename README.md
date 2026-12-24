@@ -1,6 +1,6 @@
 # Vernier: Know Which Answers to Trust
 
-Turn plain text into valid JSON with a language model, and see how likely each value is to be wrong.
+Your LLM's JSON is valid. But is it right? Vernier shows you which values to double-check.
 
 Say you want to pull the total, date and seller out of an invoice. A model can return perfect JSON and still get the
 total wrong. Nothing in the JSON tells you that. Vernier does two things about it:
