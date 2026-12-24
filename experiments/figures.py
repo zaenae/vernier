@@ -5,7 +5,6 @@ import json
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LogisticRegression
 
 from experiments.config import RAW, ROOT
 from experiments.rq3 import value_rows
@@ -70,14 +69,12 @@ def detection(model, split):
 
 
 def reliability(model, split):
-    val = pd.read_parquet(RAW / "scores-0.5b-val.parquet")
-    val = val[value_rows(val)]
     t = pd.read_parquet(RAW / f"scores-{model}-{split}.parquet")
     t = t[value_rows(t)]
     fig, ax = plt.subplots(figsize=(3.6, 3.4))
     ax.plot([0, 1], [0, 1], color=GREY, lw=1, ls=":")
     for name, color in (("min probability", ORANGE), ("boosted trees", BLUE)):
-        p = LogisticRegression(C=1e6).fit(val[[name]], val.wrong).predict_proba(t[[name]])[:, 1]
+        p = t[f"{name} chance"].to_numpy()
         bins = np.array_split(np.argsort(p, kind="stable"), 10)
         x, y = [p[b].mean() for b in bins], [t.wrong.to_numpy()[b].mean() for b in bins]
         ax.plot(x, y, "-o", color=color, lw=2, ms=6, mec="white", mew=1, label=METHOD_NAMES[name])

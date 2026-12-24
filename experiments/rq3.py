@@ -168,7 +168,8 @@ def main():
     path.write_text(json.dumps(result, indent=1, default=float) + "\n")
     if a.split == "val":
         joblib.dump({"models": models[detector], "scale": scale[detector], "names": NAMES}, ROOT / "results/detector.joblib")
-    t.assign(**{k: scores[k] for k in [*BASELINES, *models]}).drop(columns="value").to_parquet(
+    chance = {f"{k} chance": m.predict_proba(scores[k][:, None])[:, 1] for k, m in scale.items()}
+    t.assign(**{k: scores[k] for k in scale}, **chance).drop(columns="value").to_parquet(
         RAW / f"scores-{a.model}-{a.split}.parquet")
     pd.set_option("display.width", 200)
     r = pd.DataFrame(result.pop("results"))
