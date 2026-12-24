@@ -2,6 +2,8 @@
 #let read-json(name) = json("../results/" + name + ".json")
 #let rq1 = read-json("rq1-0.5b-" + split)
 #let rq3 = read-json("rq3-0.5b-" + split)
+#let tests = read-json("main-tests-0.5b-" + split)
+#let errors = read-json("errors-0.5b-" + split)
 #let speed = read-json("speed")
 #let coverage = read-json("coverage_0") + read-json("coverage_1")
 
@@ -117,6 +119,102 @@ advance and are Holm corrected @holm. The rest is exploratory. The test set was 
 All were wrong and easy to spot, and they lifted the detector from 0.82 to 0.89 AUROC. Before generating any test answers, I limited the main metric to
 fields of finished answers that exist in the gold document.
 
-// RESULTS
+= Results
+
+== Blocking tokens does not hurt
+
+#let pair(a, b, group: "all") = rq1.pairs.find(r => r.a == a and r.b == b and r.at("set") == group)
+#let points(r) = [#pct(r.diff) points (95% interval #pct(r.lo) to #pct(r.hi))]
+#let m = level("masked")
+#figure(image("figures/accuracy-0.5b-" + split + ".svg", width: 80%),
+  caption: [Field accuracy of the 0.5B model on #m.docs test documents, #m.fields fields.]) <accuracy>
+
+With the same prompt, blocking raises field accuracy by #points(pair("masked", "prompted")), Holm corrected p = #fix(tests.at(0).at("p holm"), 3).
+Only #pct(level("prompted").valid)% of the answers without the mask are valid.
+
+The gain comes from those invalid answers. On the #level("masked", group: "prompted was valid").docs documents where the unmasked answer was valid, the difference is
+#points(pair("masked", "prompted", group: "prompted was valid")). On the other #level("masked", group: "prompted was not valid").docs it is
+#points(pair("masked", "prompted", group: "prompted was not valid")). I added this split after seeing the main number, so it is exploratory.
+
+What the model is asked matters more than what it is allowed to write (@accuracy). Leaving the schema out of the prompt changes accuracy by
+#points(pair("masked_bare", "masked")), and reasoning first by #points(pair("reason", "masked")). This agrees with Nguyen et al. @harmful. I do
+not see the large loss of The Constraint Tax @tax, but its tasks and prompts are different.
+
+== Some wrong fields can be found
+
+#figure(image("figures/detection-0.5b-" + split + ".svg", width: 100%),
+  caption: [How well each method ranks wrong fields above right ones, with 95% intervals.]) <detection>
+
+#let trees = part("unseen schemas", "boosted trees")
+#let low = part("unseen schemas", "min probability")
+On unseen schemas the detector reaches an AUROC of #fix(trees.auroc, 3), against #fix(low.auroc, 3) for the best baseline, the lowest token
+probability (@detection). The difference is #fix(trees.diff, 3) (#fix(trees.at("diff lo"), 3) to #fix(trees.at("diff hi"), 3), Holm corrected p < 0.001). It is a
+real gain and a small one. Checking the 10% most doubtful fields finds #pct(trees.at("caught at 10%"))% of the errors, against
+#pct(low.at("caught at 10%"))%. Asking the model is no better than guessing (#fix(part("unseen schemas", "ask the model").auroc, 2)).
+
+On schemas seen in training the detector is much better: #fix(part("seen schemas", "boosted trees").auroc, 3) against #fix(part("seen schemas", "min probability").auroc, 3).
+Part of that gap is the data and not the schema, because most unseen schemas are from SOB. Within the synthetic set, where the kind of text is the same,
+it scores #fix(part("synth seen", "boosted trees").auroc, 3) on seen schemas and #fix(part("synth held out", "boosted trees").auroc, 3) on held-out ones. The held-out schemas may also be harder, but this
+suggests training the detector on the schema you will use, if you can.
+
+#figure(image("figures/reliability-0.5b-" + split + ".svg", width: 42%),
+  caption: [Predicted against real share of wrong fields, all schemas, ten equal groups. Both methods are scaled on validation.]) <reliability>
+
+The predicted chances are roughly right (@reliability), but on unseen schemas the calibration error of the detector is #fix(trees.ece, 3), slightly worse than
+#fix(low.ece, 3) for the lowest token probability.
+
+== Which features matter
+
+#let groups = ("probability", "entropy", "gap", "blocked", "field", "length", "source")
+#let drop(name, g) = { let r = part(name, "without " + g); [#fix(r.diff, 3)] }
+#figure(
+  table(columns: 5, align: (left, right, right, right, right),
+    table.hline(),
+    [group removed], [unseen], [unseen, SOB only], [held-out synthetic], [seen],
+    table.hline(stroke: 0.5pt),
+    ..groups.map(g => (g, drop("unseen schemas", g), drop("unseen schemas, public only", g), drop("synth held out", g),
+      drop("seen schemas", g))).flatten(),
+    table.hline()),
+  caption: [Change in AUROC when one group of features is removed and the detector is trained again.],
+) <ablation>
+
+#let b = tests.at(2)
+#let bs = part("unseen schemas, public only", "without blocked")
+Blocked probability was the group I made a claim about. It adds #fix(b.diff, 3) AUROC on unseen schemas (#fix(b.lo, 3) to #fix(b.hi, 3), Holm corrected p < 0.001). That
+number hides a split: all of it comes from the two synthetic schemas I wrote, and on SOB it adds nothing (@ablation). It
+helps on CORD, whose schema was seen in training, where removing it changes AUROC by #fix(part("cord", "without blocked").diff, 3). So I would
+not claim that blocked probability helps in general. No single group carries the detector, since they overlap.
+
+== What goes wrong
+
+#figure(
+  table(columns: 4, align: (left, right, right, right),
+    table.hline(),
+    [type], [fields], [share], [flagged],
+    table.hline(stroke: 0.5pt),
+    ..errors.types.map(t => (t.type, str(t.count), pct(t.share) + "%",
+      if t.flagged == none { "–" } else { str(calc.round(100 * t.flagged)) + "%" })).flatten(),
+    table.hline()),
+  caption: [All #errors.wrong wrong fields of the masked arm, sorted by rules in `experiments/errors.py`. Flagged means the detector's raw score is above 0.5. A field that
+    was left out has no score.],
+) <errors>
+
+About half of the errors are copied from the wrong place (@errors): the value is in the text, or belongs to another field. The detector
+flags only some of those, because the model is often sure of them. Values that are not in the text are caught more often. Wrong true/false answers and wrong nulls are
+almost never flagged. Some errors are only errors under exact matching, such as "Western" for "Westerns". One item left out of a list also shifts
+every item after it.
+
+// TRANSFER
+
+= Limits
+
+- Two small models of one family, on a CPU. Nothing here says what happens with larger models.
+- The texts are short, at most 1,400 prompt tokens, and SOB keeps only schemas my engine supports. That leaves about one record in five.
+- Exact match counts some correct answers as wrong. The detector learns those rules along with real errors.
+- List items are matched by position.
+- The main metric leaves out fields that do not exist in the gold document. With every field included the detector scores
+  #fix(part("unseen schemas, every field", "boosted trees").auroc, 3) on unseen schemas, against #fix(part("unseen schemas, every field", "min probability").auroc, 3) for the lowest token probability.
+- The detector cannot flag a value that the model left out.
+- The synthetic texts and schemas are my own, so results on them say little about real documents.
 
 #bibliography("refs.yml", style: "ieee", title: "References")
