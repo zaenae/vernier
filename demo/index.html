@@ -23,7 +23,7 @@ button { font: inherit; }
 table { width: 100%; border-collapse: collapse; }
 td { border-top: 1px solid var(--line); padding: 0; }
 .row { display: grid; grid-template-columns: 1fr 1.3fr 60px; gap: 10px; width: 100%; padding: 8px; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
-.row:hover { background: var(--card); }
+.row:not(.doubt):hover { background: var(--card); }
 .path { color: var(--dim); font: 13px/1.7 ui-monospace, monospace; }
 .score { text-align: right; font-variant-numeric: tabular-nums; color: var(--dim); }
 .doubt { background: var(--tint); }
@@ -63,7 +63,7 @@ $("pick").onchange = () => $("schema").value = JSON.stringify(SCHEMAS[$("pick").
 
 function reasons(f) {
   const pct = x => (x < 0.01 && x > 0 ? "under 1" : Math.round(100 * x)) + "%";
-  const out = [`The model gave its least certain token ${pct(f.raw_min)}.`];
+  const out = [`The model's least certain token here had a probability of ${pct(f.raw_min)}.`];
   if (f.is_string || f.is_number) out.push(f.in_source ? "The value appears in the text."
     : f.words_in_source > 0 ? `Only ${pct(f.words_in_source)} of its words appear in the text.` : "The value does not appear in the text.");
   if (f.top_blocked) out.push("The schema blocked the model's first choice at least once here.");
@@ -111,7 +111,7 @@ $("go").onclick = async () => {
 
 $("text").value = EXAMPLE.text;
 $("pick").onchange();
-$("note").textContent = `Saved example, answered by ${EXAMPLE.model}. Click a field to see why.`;
+$("note").textContent = `Saved example, answered by ${EXAMPLE.model}. Click a field to see why. It misses one: the second quantity should be 45.`;
 show(EXAMPLE);
 </script>
 </html>
