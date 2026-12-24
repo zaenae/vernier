@@ -13,7 +13,7 @@ from sklearn.preprocessing import StandardScaler
 
 from experiments.config import RAW, ROOT
 from experiments.fields import agreement, table
-from experiments.stats import p_value, resample
+from experiments.stats import load_raw, p_value, resample
 from experiments.synth import HELD_OUT
 from vernier.features import GROUPS, NAMES
 
@@ -49,7 +49,7 @@ def baselines(model, split, t):
     """Every baseline as a doubt score, higher means more likely wrong."""
     out = {"mean probability": -t.raw_mean.to_numpy(), "min probability": -t.raw_min.to_numpy(),
            "agreement": -np.array(agreement(model, split, t))}
-    yes = {r["id"]: r["yes"] for r in map(json.loads, (RAW / f"{model}-{split}-ask.jsonl").open())}
+    yes = {r["id"]: r["yes"] for r in load_raw(model, split, "ask")}
     out["ask the model"] = -np.array([yes[i][p] for i, p in zip(t.id, t.path)])
     out["item number"] = t["index"].to_numpy(float)
     return out
