@@ -22,7 +22,11 @@ def main():
     d = pd.DataFrame([judge(docs[r["id"]], r) for r in rows])
     arms = [x for x in ARMS if x in set(d.arm)]
     out = {"model": a.model, "split": a.split, "levels": [], "pairs": []}
-    for name, part in [("all", d), ("public", d[d.set != "synth"]), *d.groupby("set")]:
+    # exploratory: is the gain only broken JSON being repaired?
+    fine = d.id.isin(d.id[(d.arm == "prompted") & d.valid])
+    groups = [("all", d), ("public", d[d.set != "synth"]), *d.groupby("set"),
+              ("prompted was valid", d[fine]), ("prompted was not valid", d[~fine])]
+    for name, part in groups:
         # only documents that every arm has answered
         full = part.groupby("id").arm.nunique()
         part = part[part.id.isin(full[full == len(arms)].index)].sort_values("id")

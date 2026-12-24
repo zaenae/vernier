@@ -123,3 +123,7 @@ After the first look at the detector on validation, before generating any test a
   detector trained on 0.5B answers is applied to it unchanged.
 
 Code, features and settings are frozen from here. The test set is generated next.
+
+After scoring RQ1 on test:
+
+- Added an exploratory split of the RQ1 table by whether the unmasked answer was valid. The main numbers did not change.
