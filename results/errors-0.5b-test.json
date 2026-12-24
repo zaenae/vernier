@@ -1,0 +1,324 @@
+{
+ "model": "0.5b",
+ "split": "test",
+ "fields": 6875,
+ "wrong": 2551,
+ "types": [
+  {
+   "type": "wrong value from the text",
+   "count": 803,
+   "share": 0.31477851822814584,
+   "sob": 624,
+   "cord": 118,
+   "synth": 61,
+   "flagged": 0.6188630490956072,
+   "examples": [
+    {
+     "path": "product",
+     "gold": "A4 paper",
+     "got": "warehouse"
+    },
+    {
+     "path": "entities_involved[1].associated_media_types[1]",
+     "gold": "theatre",
+     "got": "play"
+    },
+    {
+     "path": "other_positions[0]",
+     "gold": "left back",
+     "got": "shooting guard"
+    }
+   ]
+  },
+  {
+   "type": "value of another field",
+   "count": 573,
+   "share": 0.22461779694237555,
+   "sob": 344,
+   "cord": 139,
+   "synth": 90,
+   "flagged": 0.41012216404886565,
+   "examples": [
+    {
+     "path": "items[1].price",
+     "gold": "20,000",
+     "got": "74,000"
+    },
+    {
+     "path": "genre_details[1].genres[2]",
+     "gold": "Americana",
+     "got": "Rockabilly"
+    },
+    {
+     "path": "person_details[1].example_works[0]",
+     "gold": "The Angel",
+     "got": "Dinosaurs! – A Fun-Filled Trip Back in Time!"
+    }
+   ]
+  },
+  {
+   "type": "too long or too short",
+   "count": 393,
+   "share": 0.15405723245785966,
+   "sob": 216,
+   "cord": 74,
+   "synth": 103,
+   "flagged": 0.5801526717557252,
+   "examples": [
+    {
+     "path": "items[1].name",
+     "gold": "AMBUSH CHS BUR",
+     "got": "10 AMBUSH CHS BUR 100000"
+    },
+    {
+     "path": "film_series_info.genre",
+     "gold": "Westerns",
+     "got": "Western"
+    },
+    {
+     "path": "warehouse",
+     "gold": "Austin",
+     "got": "Austin warehouse"
+    }
+   ]
+  },
+  {
+   "type": "wrong value not in the text",
+   "count": 262,
+   "share": 0.10270482163857311,
+   "sob": 138,
+   "cord": 20,
+   "synth": 104,
+   "flagged": 0.8378378378378378,
+   "examples": [
+    {
+     "path": "inhabitants_count_description",
+     "gold": "over 30,000",
+     "got": "Boathoist Cave is a huge sea cave on the south eastern flank of the British Overseas Territory of Gibraltar."
+    },
+    {
+     "path": "person_details[0].example_works[1]",
+     "gold": "Dinosaurs! – A Fun-Filled Trip Back in Time!",
+     "got": "Guillermo in 'Ugly Betty'"
+    },
+    {
+     "path": "final_scorer.birthplace",
+     "gold": "Argentine-born",
+     "got": "Argentina"
+    }
+   ]
+  },
+  {
+   "type": "left out",
+   "count": 193,
+   "share": 0.07565660525284203,
+   "sob": 150,
+   "cord": 20,
+   "synth": 23,
+   "flagged": null,
+   "examples": [
+    {
+     "path": "other_playing_positions[0]",
+     "gold": "left back",
+     "got": null
+    },
+    {
+     "path": "other_notable_poems[5]",
+     "gold": "September 1, 1939",
+     "got": null
+    },
+    {
+     "path": "plant_genera_details[0].native_regions[6]",
+     "gold": "Greece",
+     "got": null
+    }
+   ]
+  },
+  {
+   "type": "made up a value for an empty field",
+   "count": 184,
+   "share": 0.07212857702861623,
+   "sob": 0,
+   "cord": 183,
+   "synth": 1,
+   "flagged": 0.76,
+   "examples": [
+    {
+     "path": "cash",
+     "gold": null,
+     "got": "385,000"
+    },
+    {
+     "path": "tax",
+     "gold": null,
+     "got": "0"
+    },
+    {
+     "path": "items[0].count",
+     "gold": null,
+     "got": "20,000"
+    }
+   ]
+  },
+  {
+   "type": "wrong true/false",
+   "count": 69,
+   "share": 0.027048216385731086,
+   "sob": 61,
+   "cord": 0,
+   "synth": 8,
+   "flagged": 0.1044776119402985,
+   "examples": [
+    {
+     "path": "are_states_same",
+     "gold": false,
+     "got": true
+    },
+    {
+     "path": "are_nationalities_same",
+     "gold": false,
+     "got": true
+    },
+    {
+     "path": "are_genres_same",
+     "gold": false,
+     "got": true
+    }
+   ]
+  },
+  {
+   "type": "null for a value that exists",
+   "count": 38,
+   "share": 0.014896119168953352,
+   "sob": 0,
+   "cord": 11,
+   "synth": 27,
+   "flagged": 0.13157894736842105,
+   "examples": [
+    {
+     "path": "supplier",
+     "gold": "Sunrise Textiles",
+     "got": null
+    },
+    {
+     "path": "cash",
+     "gold": "156000",
+     "got": null
+    },
+    {
+     "path": "supplier",
+     "gold": "Kestrel Print",
+     "got": null
+    }
+   ]
+  },
+  {
+   "type": "small spelling change",
+   "count": 36,
+   "share": 0.014112112896903175,
+   "sob": 29,
+   "cord": 6,
+   "synth": 1,
+   "flagged": 0.8055555555555556,
+   "examples": [
+    {
+     "path": "host.known_for_role",
+     "gold": "host of \"The NFL Today\"",
+     "got": "host of 'The NFL Today'"
+    },
+    {
+     "path": "club_home_arena",
+     "gold": "Jämtkraft Arena",
+     "got": "Jamkraft Arena"
+    },
+    {
+     "path": "writers[1]",
+     "gold": "Douglass Wallop",
+     "got": "Douglas Wallop"
+    }
+   ]
+  }
+ ],
+ "most confident misses": [
+  {
+   "id": "synth-invoice-747",
+   "path": "issued",
+   "type": "wrong value from the text",
+   "gold": "2025-01-07",
+   "got": "2026-04-22",
+   "doubt": 0.016730750625074942
+  },
+  {
+   "id": "3c4772ba87f9f1e3",
+   "path": "championship_name",
+   "type": "too long or too short",
+   "gold": "Open Championship",
+   "got": "1967 Open Championship",
+   "doubt": 0.028380406106673046
+  },
+  {
+   "id": "8ec6539ad033b26e",
+   "path": "best_known_film_by_director.year",
+   "type": "value of another field",
+   "gold": 1931,
+   "got": 1918,
+   "doubt": 0.039928533372347336
+  },
+  {
+   "id": "08bcac9fb549f019",
+   "path": "academy_awards_won_count",
+   "type": "wrong value from the text",
+   "gold": 4,
+   "got": 6,
+   "doubt": 0.04065131233430562
+  },
+  {
+   "id": "dccf5413388c9265",
+   "path": "person_name",
+   "type": "wrong value from the text",
+   "gold": "John Adalbert Madigan",
+   "got": "Gisela Antonia Brož",
+   "doubt": 0.041850647367547435
+  },
+  {
+   "id": "e74dc87ed3551958",
+   "path": "director_name",
+   "type": "wrong value from the text",
+   "gold": "Michael Apted",
+   "got": "Lance Comfort",
+   "doubt": 0.043481881489513395
+  },
+  {
+   "id": "synth-expense-528",
+   "path": "paid_on",
+   "type": "wrong value not in the text",
+   "gold": "2025-05-05",
+   "got": "2025-05-06",
+   "doubt": 0.045223344481968575
+  },
+  {
+   "id": "6f6f0f6a09452360",
+   "path": "player_two.name",
+   "type": "value of another field",
+   "gold": "John Peers",
+   "got": "Scott Lipsky",
+   "doubt": 0.04677333391454014
+  },
+  {
+   "id": "3068325ab5163b0e",
+   "path": "person_2_nationality",
+   "type": "value of another field",
+   "gold": "Iranian",
+   "got": "American",
+   "doubt": 0.048749244227635324
+  },
+  {
+   "id": "01d910f0fab82e30",
+   "path": "comparison_details.other_filmmaker_name",
+   "type": "value of another field",
+   "gold": "Erik Van Looy",
+   "got": "Mary Ayubi",
+   "doubt": 0.05036060936227579
+  }
+ ]
+}

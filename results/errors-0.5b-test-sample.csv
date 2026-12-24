@@ -1,0 +1,151 @@
+id,set,path,type,gold,got,doubt
+synth-order-698,synth,items[2].quantity,left out,57,,
+cord-test-18,cord,change,null for a value that exists,Rp. 0,,0.27700316344100373
+cord-test-63,cord,items[1].name,wrong value from the text,Kopi Susu Kampung.,Ice,0.5205653173263178
+8a3b6170e0035e53,sob,person_2.roles[2],left out,ESA astronaut,,
+b80309a05cfc2efb,sob,producers[0],too long or too short,Joseph E. Levine,"Joseph E. Levine, Richard P. Levine",0.9782456194084411
+cord-test-65,cord,tax,null for a value that exists,-,,0.3604937244738841
+96551da591da655f,sob,created_works[1].title,wrong value from the text,The Naked Brothers Band,Operation Mojo,0.5637488820338803
+synth-stock-571,synth,checked,wrong value not in the text,2025-09-10,2025-10-01,0.7015478247665315
+cord-test-20,cord,items[3].count,value of another field,1,"64,500",0.8672778382683131
+cord-test-33,cord,items[0].count,wrong value from the text,1,50,0.641604557975601
+4a7aba5837ac83bf,sob,author.name,wrong value from the text,Marie-Louise von Franz,Emma Jung,0.5654571957197353
+cord-test-3,cord,change,made up a value for an empty field,,null,0.85268373378449
+synth-stock-543,synth,product,wrong value not in the text,desk lamps,stock check lamp,0.9413447382279938
+7a0993b3a41b81c6,sob,entity_details[1].specific_type_description,too long or too short,comic opera,Rameau's first attempt at comic opera,0.9383215348173106
+1178b79f4128562c,sob,named_after_person,value of another field,Mircea Chivu,Cristian Chivu,0.4649366094679639
+2aefe2d5b34a4491,sob,dye_applications[5],left out,leather,,
+29f95c499fa2ebb7,sob,instructor_notable_students[3],value of another field,Branford Marsalis,Arthur Mendoza,0.7490969028241775
+f8e732974b3b80ba,sob,players[4].paralympic_medals[1].type,left out,bronze,,
+3275816ebe506662,sob,channel_name,wrong value from the text,Fox News Channel,Deadline Gallipoli,0.6120121212045855
+62ae603a7d062f52,sob,person_name,small spelling change,Victoria Atkins,Victoria Mary Atkins,0.27075088041412343
+fb00cfd35192fa01,sob,film_series_info.film_titles[6],wrong value not in the text,Comanche Station,Budd Boetticher: The Magnificent Matador,0.9590366061208196
+cord-test-25,cord,items[2].count,value of another field,1,"16,000",0.8874456178894791
+0dfc35a6c3500210,sob,entity_information[1].type,too long or too short,genus of flowering plants,genus,0.26959404609250726
+synth-invoice-789,synth,issued,wrong value not in the text,2026-05-09,2025-04-28,0.05518604525133402
+81f5ffadecd71ae2,sob,cinema_context,wrong value from the text,German silent cinema,1940s and 1950s,0.7691097481746484
+2856e220e581bd71,sob,authors_involved[1].genres_mentioned[0],value of another field,historical fiction,science fiction,0.18340599087697304
+d2da20425a8d285f,sob,final_answer,too long or too short,Dissotis,Dissotis is distributed across Africa.,0.42243380709498113
+cord-test-2,cord,items[0].name,small spelling change,JASMINE MT ( L ),JASMINE MT (L),0.8523687242183655
+b831f35b35eb9f3a,sob,bands_compared[1].band_name,left out,Evanescence,,
+2ec012c1bf17f641,sob,singer_name,wrong value from the text,Cristian Castro,Verónica Castro,0.43335628383272695
+e8fef9a7001d44ff,sob,current_club,wrong value from the text,Lazio,Manchester United,0.4027272694004509
+767c06d0bc641912,sob,individuals_nationalities[1].nationality,value of another field,British,American,0.13244115065161544
+e4d1a9a87a250484,sob,family_members_featured[1],value of another field,Kim,Kourtney,0.5352249051026552
+8ac1a9300b6881f5,sob,genre_details[1].genres[0],value of another field,Ameripolitan,Country,0.5613129866671177
+9de094df537140dd,sob,final_answer,wrong value from the text,Cuba,Malawi,0.3568192769881715
+e634a442428827fd,sob,collaborating_artist,wrong value from the text,Alabama,Backstreet Boys,0.41817360738550485
+synth-stock-647,synth,supplier,null for a value that exists,Sunrise Textiles,,0.1308025353306917
+synth-invoice-687,synth,lines[1].quantity,wrong value from the text,1,3,0.5655207472689336
+cord-test-94,cord,change,made up a value for an empty field,,0,0.38715180593992987
+synth-order-656,synth,items[2].product,left out,paint rollers,,
+6aa9a9220aa460f2,sob,person_1_birth_date,value of another field,1953-06-29,1973-03-13,0.05392503416570549
+2972be6ca67711be,sob,achievement_description,wrong value from the text,First woman to become a professor at the University of Paris,She was the first female professor in 1993.,0.924727457250348
+31393fe7091b6d9f,sob,separating_landform,wrong value not in the text,Murray River,landform that separates the twin cities,0.8848151187064556
+cord-test-70,cord,items[9].price,wrong value not in the text,"70,000","1 FOOD 1,213,000",0.9786168322903158
+synth-invoice-795,synth,currency,wrong value not in the text,INR,USD,0.5581487129413906
+b2b058dfdaa34b8d,sob,answer_founding_year,wrong value from the text,1981,1999,0.10079242594306193
+synth-repair-697,synth,owner,wrong value not in the text,Carla Kim,unknown,0.9896640237150275
+cord-test-67,cord,subtotal,made up a value for an empty field,,"9.500,00",0.3632691273865117
+c39c590b644fa9f5,sob,media_appearances[0],too long or too short,Space Ghost,Space Ghost Coast to Coast,0.46157298721131007
+cord-test-25,cord,items[1].count,value of another field,1,"17,000",0.8489303883574065
+cord-test-70,cord,items[5].name,wrong value from the text,=*MEDIUM*=,ASAM MANIS,0.5511933965624324
+b7725f7833fe0978,sob,earlier_entity.name,value of another field,Charlotte Gainsbourg,Ghinzu,0.26071616003100956
+synth-stock-623,synth,warehouse,too long or too short,Leeds,Leeds warehouse,0.12907425166959863
+81f5ffadecd71ae2,sob,important_filmmaker_name,value of another field,Frederic Zelnik,Maya Deren,0.1568009875551126
+0a1d029ad46f2851,sob,philosopher_professions[0],wrong value from the text,natural philosopher,clergyman,0.5152316030236045
+809ae9b0869fe8e7,sob,author_full_name,wrong value from the text,Wilbert Vere Awdry,Gianni Bisiach,0.33159161872240045
+cord-test-98,cord,cash,made up a value for an empty field,,"250,690",0.848420337254684
+cord-test-20,cord,items[2].count,value of another field,1,"69,500",0.9189902865505171
+20da2827edeea94e,sob,founding_figures[1].name,value of another field,John Hyatt,George Whitefield,0.3676805895799438
+c73faf6c2db9913a,sob,editor_name,wrong value from the text,Lesley Walker,MSG,0.68099185586177
+synth-stock-511,synth,warehouse,too long or too short,Cork,Cork warehouse,0.25492827229487963
+0429327dbe4df8dc,sob,season_year,wrong value from the text,2011,2017,0.40327763641401365
+8811035d5580879e,sob,division_organization,wrong value from the text,NCAA,MCLA,0.611596386571516
+4898a590410d8ede,sob,other_works_types[0],value of another field,operas,violinist,0.5615570404897167
+cord-test-41,cord,items[1].count,made up a value for an empty field,,30303.00,0.3251621925888517
+cord-test-38,cord,items[4].count,value of another field,1,"88,000",0.8836114766770754
+d2da20425a8d285f,sob,entity_comparison[1].distribution,left out,North America,,
+e8de389141fc81c7,sob,older_person.birth_year,value of another field,1941,1976,0.15363401697547088
+2c85d4003301e4b3,sob,age_difference_years,wrong value from the text,9,19,0.9389659644383173
+b7fe7724f16e6a53,sob,nationality,wrong value from the text,German,Ghanaian,0.20552373960329184
+8c8bad2a9be26cb2,sob,directors_compared[1].film_types[3],left out,adventure,,
+cord-test-39,cord,items[1].name,too long or too short,RICE CASE 7L W/CUP,HPL500 RICE CASE 7L W/CUP,0.9420194536844221
+cord-test-39,cord,items[2].name,wrong value from the text,LUNCH BOX 3P SET W/BLACK BAG & SP OON,HPL754DB LUNCH BOX 3P SET W/BLACK BAG & SP,0.9374282905064785
+dbdae0034c2ce128,sob,founding_location,too long or too short,"Shenzhen, China",China,0.49912249535158876
+3a93069da00a454e,sob,cereal_name,wrong value from the text,Reese's Puffs,Reese's Peanut Butter Puffs,0.7800290443827921
+e6284125e6198241,sob,person_details.birth_date,wrong value not in the text,"April 1, 1929",1929-04-01,0.8397771226176083
+cord-test-57,cord,total,made up a value for an empty field,,"22,000",0.5232966369418902
+b8fef25e13b87b28,sob,film_release_year,wrong value from the text,2001,1986,0.40743729570832915
+b7725f7833fe0978,sob,earlier_entity.start_year,value of another field,1971,1999,0.3803422367183787
+63e686ff82ed216e,sob,network,wrong value from the text,SBS,KBS,0.6395268182824663
+04c322038e622d0e,sob,individual_professions[0].professions[1],left out,television writer,,
+synth-expense-530,synth,claims[1].type,wrong value not in the text,taxi,meal,0.6326036174583209
+synth-expense-648,synth,claims[1].amount,value of another field,299.9,127.7,0.3683784537355892
+15b2af3a2f476faa,sob,albums_referenced[1].artist_stage_name,too long or too short,Mr. Scruff,British electronic music producer and DJ Andrew 'Mr. Scruff' Carthy,0.9978786047089617
+47e5c9b3fe9eb2af,sob,movie_title,wrong value from the text,Philadelphia,Tomorrow,0.28748910422079454
+synth-expense-636,synth,claims[2].type,wrong value not in the text,hotel,train,0.5609353808428829
+38bcb8b3e989fc58,sob,film_attributes.release_year,wrong value from the text,1990,1995,0.5735274481450839
+cord-test-15,cord,items[0].price,wrong value from the text,25.000,L,0.7629254875405005
+cee813db986169db,sob,election_date,wrong value not in the text,"November 6, 1962",1962-11-06,0.9429101506322272
+cord-test-70,cord,items[3].name,wrong value from the text,SAPO TH SEAFOOD,POCAI,0.4639162157557477
+cord-test-53,cord,change,made up a value for an empty field,,16.585,0.9203007655195421
+6e14e10a2924a21a,sob,country_name,too long or too short,People's Republic of China,China,0.09686387615803572
+cord-test-6,cord,items[1].count,value of another field,2,"24,000",0.8381916086485098
+9edfe4f560c72501,sob,inspired_authors[1],value of another field,Mary Shelley,Bram Stoker,0.7232335200308495
+b745cbe2977aab40,sob,events_held[7].event_name,left out,Men's sanda 65 kg,,
+7774e11deef035c8,sob,directors_compared[0].is_japanese,wrong true/false,False,True,0.18275394326038694
+2aefe2d5b34a4491,sob,dye_applications[2],value of another field,fingernails,hair,0.7146566756169032
+7287fb2c691679b7,sob,person_name,small spelling change,Mychal George Thompson,Mychal Thompson,0.5788791000097914
+cord-test-33,cord,cash,made up a value for an empty field,,"148,127",0.8362262998187499
+0839fc0a0dda0b09,sob,shared_nationality,wrong value from the text,Russian,,
+synth-invoice-717,synth,lines[2].unit_price,left out,38.95,,
+synth-expense-588,synth,claims[2].type,value of another field,hotel,taxi,0.4900120448277853
+cab141055a8677ab,sob,person_two_roles[2],wrong value not in the text,songwriter,founder member of the Eagles,0.9810460005395206
+060c98acf7d136df,sob,individuals[0].known_for_types[1],wrong value from the text,short stories,novelist,0.9085230332477279
+2c85d4003301e4b3,sob,person_1.name,value of another field,Ty Tabor,Matt Barlow,0.18164863749168544
+5f3097f3cd3668c1,sob,origin_city,wrong value from the text,Alexandria,Cairo,0.22532401096556284
+cord-test-19,cord,cash,made up a value for an empty field,,176000,0.7348662236945948
+synth-invoice-717,synth,lines[1].unit_price,value of another field,67.76,38.95,0.24300490772885122
+8ac1a9300b6881f5,sob,genre_details[1].genres[2],value of another field,Americana,Rockabilly,0.479521848048252
+33d4f0da2c730107,sob,players_details[1].name,value of another field,Andrea Hlaváčková,Matt Lucena,0.08752760182720737
+94f2f7c4558fede4,sob,related_footballer_details.club,too long or too short,Premier League club Burnley,Burnley,0.3856749183535923
+6f6f0f6a09452360,sob,player_two.birth_date,wrong value not in the text,25 July 1988,1981-08-14,0.7468291169654893
+47e5c9b3fe9eb2af,sob,songwriter,wrong value not in the text,Bruce Springsteen,"Anne Hidalgo, Christiane Taubira, Martine Aubry",0.21063041081879788
+0620441dd8b368d6,sob,answer,value of another field,Kim Tae-woo is of Korean heritage.,Kim Tae-woo,0.18875154794526772
+3068325ab5163b0e,sob,person_1_name,value of another field,Michael Herz,Asghar Farhadi,0.1426541231006093
+e7ae422e9493cbbc,sob,career_count,wrong value from the text,1,0,
+d830cc36e011673b,sob,writer_biography.death_date,wrong value not in the text,"April 6, 1935",2011-09-16,0.4814718951533381
+eb2d71c3f9249292,sob,artist_name,wrong value from the text,Hank Williams,Willie Nelson,0.2315959265773194
+03398f8c89a0945e,sob,coaching_information.team_championship_status,too long or too short,four time defending champions,four time defending champions of the league,0.9399380999766801
+cord-test-33,cord,items[1].count,wrong value from the text,1,67,0.46839096020879123
+cord-test-32,cord,items[0].count,value of another field,1,24.000,0.7421385409416125
+f8e732974b3b80ba,sob,players[7].name,left out,Alfredo Cuadrado Freire,,
+cord-test-94,cord,items[1].price,wrong value from the text,"17,000",0,0.3696142044518815
+synth-invoice-699,synth,issued,wrong value not in the text,2025-06-02,2025-06-24,0.46728828794721305
+cord-test-66,cord,items[0].count,made up a value for an empty field,,"36,364",0.7443654900326027
+cord-test-59,cord,items[7].name,left out,Nasi Putih,,
+c1d0f291a61eb955,sob,program_type,wrong value from the text,British crime drama programme,British television crime drama,0.75332097517468
+c8f94a9415b752c8,sob,store_name_at_station,wrong value from the text,FamilyMart,CU (씨유),0.9243129909541178
+cf57fe31d0371213,sob,vehicle_type[1],too long or too short,SUVs,suv,0.7679169448122495
+eadb8a26256ecbc0,sob,inspired_novella_title,wrong value from the text,Escape from Hell!,The Haunting,0.38947867380159323
+b745cbe2977aab40,sob,events_held[1].event_name,value of another field,Taekwondo,Wushu,0.23392514791949215
+cord-test-72,cord,tax,wrong value not in the text,"1,591",null,0.9756771533176734
+4898a590410d8ede,sob,professions[0],wrong value from the text,violinist,poet,0.5284673784871994
+15370455edb264f9,sob,cofounder_singer.roles[2],left out,composer,,
+03e09443d293c2fc,sob,opponents[1].opponent_nickname,wrong value from the text,The Real King Kong,The Elastic,0.8344349504407358
+1d8fa8010f4f37e6,sob,novel_author,wrong value from the text,Arthur Conan Doyle,Jo Nesbø,0.46366281308658563
+synth-invoice-795,synth,lines[0].description,too long or too short,steel bolts M6,Steel bolts,0.5589394145993257
+cord-test-66,cord,items[1].price,wrong value not in the text,0,"25,000",0.7746114008758801
+d18b45414d6950b6,sob,host.known_for_role,small spelling change,"host of ""The NFL Today""",host of 'The NFL Today',0.9880850485415761
+ee6df35236d0540b,sob,earliest_event_name,wrong value from the text,Margaret Chase Smith was born,1972 United States Senate election in Virginia,0.3513828902742135
+b365c636b5e1b9f9,sob,film_title,value of another field,Duffy's Tavern,The Miracle of Morgan's Creek,0.5190389467728875
+cord-test-17,cord,change,made up a value for an empty field,,0,0.08416199988527456
+a7034ffc31324b40,sob,spin_off_date,too long or too short,"March 31, 2011",2011,0.400226289113159
+cord-test-9,cord,items[0].count,made up a value for an empty field,,1,0.22998442310571354
+bbd6c2bc7a256a63,sob,endorsed_product.name,too long or too short,Mercurial Vapor,Nike Mercurial Vapor,0.39255607359062256
+b745cbe2977aab40,sob,events_held[3].event_name,value of another field,Men's sanda 75 kg,Wushu,0.2849369012049691
+synth-stock-569,synth,product,small spelling change,packing tape,packaging tape,0.9509498959138692
+8a3b6170e0035e53,sob,person_1.roles[1],left out,ESA astronaut,,
+a137e48617a47278,sob,major_chains_in_country[2],wrong value from the text,Shinsegae,Gus Blass Department Store,0.7766732629308951
+synth-invoice-777,synth,currency,wrong value not in the text,GBP,USD,0.6260251293248218

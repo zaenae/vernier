@@ -127,3 +127,8 @@ Code, features and settings are frozen from here. The test set is generated next
 After scoring RQ1 on test:
 
 - Added an exploratory split of the RQ1 table by whether the unmasked answer was valid. The main numbers did not change.
+
+After scoring RQ3 on test:
+
+- No settings changed. The gain from blocked probability on unseen schemas comes from the two held-out synthetic schemas. On
+  SOB alone it is zero, and the report says so.
