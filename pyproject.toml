@@ -11,7 +11,7 @@ dependencies = ["jsonschema", "numpy"]
 [project.optional-dependencies]
 model = ["torch", "transformers", "scikit-learn", "joblib"]
 dev = ["pytest", "pytest-xdist", "hypothesis", "rfc3339-validator", "ruff", "transformers", "scikit-learn", "joblib",
-       "pandas", "pyarrow", "huggingface_hub", "matplotlib"]
+       "pandas", "pyarrow", "huggingface_hub", "matplotlib", "typst"]
 bench = ["xgrammar", "llguidance", "psutil"]
 
 [tool.maturin]
