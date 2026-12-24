@@ -4,6 +4,7 @@
 #let rq3 = read-json("rq3-0.5b-" + split)
 #let tests = read-json("main-tests-0.5b-" + split)
 #let errors = read-json("errors-0.5b-" + split)
+#let checks = read-json("checks-0.5b-" + split)
 #let speed = read-json("speed")
 #let coverage = read-json("coverage_0") + read-json("coverage_1")
 
@@ -157,6 +158,10 @@ Part of that gap is the data and not the schema, because most unseen schemas are
 it scores #fix(part("synth seen", "boosted trees").auroc, 3) on seen schemas and #fix(part("synth held out", "boosted trees").auroc, 3) on held-out ones. The held-out schemas may also be harder, but this
 suggests training the detector on the schema you will use, if you can.
 
+The detector does not only pick out hard documents. Inside SOB documents that have both right and wrong fields
+(#checks.at("sob documents with right and wrong fields") of them), its mean AUROC is #fix(checks.at("mean AUROC inside a document").at("boosted trees"), 3), against
+#fix(checks.at("mean AUROC inside a document").at("min probability"), 3) for the lowest token probability.
+
 #figure(image("figures/reliability-0.5b-" + split + ".svg", width: 42%),
   caption: [Predicted against real share of wrong fields, all schemas, ten equal groups. Both methods are scaled on validation.]) <reliability>
 
@@ -202,7 +207,7 @@ not claim that blocked probability helps in general. No single group carries the
 About half of the errors are copied from the wrong place (@errors): the value is in the text, or belongs to another field. The detector
 flags only some of those, because the model is often sure of them. Values that are not in the text are caught more often. Wrong true/false answers and wrong nulls are
 almost never flagged. Some errors are only errors under exact matching, such as "Western" for "Westerns". One item left out of a list also shifts
-every item after it.
+every item after it: #checks.at("right value at another position") of the #checks.at("wrong list fields") wrong list fields have the right value at another position.
 
 // TRANSFER
 
@@ -211,7 +216,7 @@ every item after it.
 - Two small models of one family, on a CPU. Nothing here says what happens with larger models.
 - The texts are short, at most 1,380 prompt tokens, and SOB keeps only schemas my engine supports. That leaves about one record in five.
 - Exact match counts some correct answers as wrong. The detector learns those rules along with real errors.
-- List items are matched by position.
+- List items are matched by position, which is harsh on lists with no natural order.
 - The main metric leaves out fields that do not exist in the gold document. With every field included the detector scores
   #fix(part("unseen schemas, every field", "boosted trees").auroc, 3) on unseen schemas, against #fix(part("unseen schemas, every field", "min probability").auroc, 3) for the lowest token probability.
 - The detector cannot flag a value that the model left out.
