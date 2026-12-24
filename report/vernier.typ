@@ -22,7 +22,7 @@
 #let part(name, method) = rq3.results.find(r => r.part == name and r.method == method)
 
 #set document(title: "Vernier: Constrained Decoding and Field-Level Error Detection for Structured LLM Output", author: "Zain Ahmed")
-#set page(paper: "a4", margin: 2cm, numbering: "1")
+#set page(paper: "a4", margin: (x: 2cm, y: 1.7cm), numbering: "1")
 #set text(font: "New Computer Modern", size: 10pt)
 #set par(justify: true)
 #set heading(numbering: "1.1")
@@ -31,7 +31,7 @@
 #set table(stroke: none, inset: (x: 6pt, y: 3pt))
 
 #align(center)[
-  #text(16pt, weight: "bold")[Vernier: Constrained Decoding and Field-Level \ Error Detection for Structured LLM Output]
+  #text(15pt, weight: "bold")[Vernier: Constrained Decoding and Field-Level \ Error Detection for Structured LLM Output]
   #v(2pt)
   Zain Ahmed
 ]
