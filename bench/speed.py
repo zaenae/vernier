@@ -18,8 +18,8 @@ from jsonschema import Draft202012Validator
 import vernier
 from bench.common import bench_files, load_tokenizer, save
 
-PER_SET = 5
-REPEATS = 5
+PER_SET = 120  # speed.json and speed_before.json used 5 per set and 5 repeats
+REPEATS = 3
 SEP = (", ", ": ")
 tok = load_tokenizer()
 vocab = vernier.vocab_from(tok)

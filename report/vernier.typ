@@ -7,7 +7,7 @@
 #let tests = read-json("main-tests-0.5b-" + split)
 #let errors = read-json("errors-0.5b-" + split)
 #let checks = read-json("checks-0.5b-" + split)
-#let speed = read-json("speed")
+#let speed = read-json("speed_large")
 #let coverage = read-json("coverage_0") + read-json("coverage_1")
 
 #let fix(x, d) = {
@@ -82,7 +82,7 @@ returns the allowed tokens, and keeps the mask for the next visit to the same st
 the shortest ending that completes the document is written instead.
 
 Most states inside a string allow nearly every token. Tokens that are plain text are therefore grouped by length and
-allowed in one go, which cut the 99th percentile mask time from 1,487 µs to 38 µs.
+allowed in one go, which cut the 99th percentile mask time from 1,487 µs to 38 µs on 50 schemas.
 
 #let ok = coverage.filter(r => r.why == none).len()
 The engine supports #ok of #coverage.len() schemas (#pct(ok / coverage.len())%) in JSONSchemaBench @bench. It refuses the rest

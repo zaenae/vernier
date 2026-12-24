@@ -41,13 +41,16 @@ with the 0.5B model (0.043) and hurts with the 1.5B model (0.034).
 scores 0.844, against 0.805 for the lowest token probability (+0.039, 0.018 to 0.061). On receipts most of its advantage is gone (0.754, and agreement of 5
 samples gets 0.803). Blocking made no clear difference to this model's accuracy (+0.9 points, -0.6 to 2.4).
 
-**The engine** supports 5,045 of the 9,542 schemas in JSONSchemaBench (52.9%). On 50 schemas that all three engines accept, 4 cores of an Intel Xeon:
+**The engine** supports 5,045 of the 9,542 schemas in JSONSchemaBench (52.9%). On 861 schemas (135,384 tokens) that all three engines accept, one document each, 4 cores
+of an Intel Xeon:
 
 | | compile, median | compile, p99 | mask, median | mean per token, compiling included |
 |---|---|---|---|---|
-| Vernier | 1.45 ms | 72 ms | 4.2 µs | 44 µs |
-| XGrammar 0.2.9 | 17.8 ms | 2305 ms | 1.4 µs | 465 µs |
-| llguidance 1.11.0 | 1.0 ms | 15 ms | 9.6 µs | 25 µs |
+| Vernier | 0.70 ms | 43 ms | 0.09 µs | 25 µs |
+| XGrammar 0.2.9 | 17.0 ms | 1915 ms | 1.05 µs | 419 µs |
+| llguidance 1.11.0 | 0.78 ms | 6.5 ms | 3.18 µs | 15 µs |
+
+Vernier's median mask is that low because most states come up again and are cached.
 
 ## Run it
 
