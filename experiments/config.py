@@ -16,6 +16,6 @@ SIZES = {
     "cord": {"train": 500, "val": 100, "test": 100},
     "synth": {"train": 400, "val": 100, "test": 300},
 }
-MAX_PROMPT = 1400
+MAX_PROMPT = 1380
 MAX_NEW = 512
 MAX_REASON = 128

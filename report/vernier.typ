@@ -209,7 +209,7 @@ every item after it.
 = Limits
 
 - Two small models of one family, on a CPU. Nothing here says what happens with larger models.
-- The texts are short, at most 1,400 prompt tokens, and SOB keeps only schemas my engine supports. That leaves about one record in five.
+- The texts are short, at most 1,380 prompt tokens, and SOB keeps only schemas my engine supports. That leaves about one record in five.
 - Exact match counts some correct answers as wrong. The detector learns those rules along with real errors.
 - List items are matched by position.
 - The main metric leaves out fields that do not exist in the gold document. With every field included the detector scores
