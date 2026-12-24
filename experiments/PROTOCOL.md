@@ -105,3 +105,21 @@ After scoring validation (0.5B, 396 documents):
 - The per-document standard deviation of that difference is 0.15, under the 0.2 assumed, so the test size stays at 996 documents.
 - I read the CORD and `lines` failures by hand because the numbers looked low. They are model errors, not scoring errors,
   and the scorer was not changed.
+
+After the first look at the detector on validation, before generating any test answers:
+
+- **The main RQ3 metric changed.** Three of 200 unseen-schema answers got stuck repeating list items. They supplied a
+  quarter of the fields, all wrong, and lifted the detector from 0.82 to 0.89 AUROC. On receipts the item number
+  alone scored 0.80. The main metric now covers only answers that finished within the budget, and only fields that exist in the
+  gold answer. This lowers the detector's score. The first version is kept in `results/rq3-0.5b-val-first-metric.json`, and
+  "every field" rows are still reported.
+- Item number was added as a fifth baseline.
+- Tuning now uses unseen-schema validation fields, and whether to train on every field or only on the kind above is tuned too.
+  The choice was boosted trees, rate 0.1, 16 leaves, trained on the kind above. The best baseline is minimum probability.
+  Validation AUROC was used to choose the detector, so its validation score is a little optimistic.
+- Main tests, Holm corrected together: `masked` minus `prompted`; detector minus minimum probability on unseen schemas; detector
+  minus the detector without blocked-probability features on unseen schemas.
+- The 1.5B model runs on every third test document (332), with the jobs `main` and `samples` and the ask baseline. The
+  detector trained on 0.5B answers is applied to it unchanged.
+
+Code, features and settings are frozen from here. The test set is generated next.

@@ -45,7 +45,7 @@ def main():
     ap.add_argument("--split", default="val")
     ap.add_argument("--job", default="main", choices=JOBS)
     ap.add_argument("--batch", type=int, default=16)
-    ap.add_argument("--limit", type=int)
+    ap.add_argument("--every", type=int, default=1, help="use every n-th document")
     ap.add_argument("--part", default="0/1", help="run every n-th batch, for several processes")
     ap.add_argument("--threads", type=int, default=4)
     a = ap.parse_args()
@@ -55,7 +55,7 @@ def main():
     table = vernier.byte_table()
     eos = [tok.convert_tokens_to_ids(t) for t in ("<|im_end|>", "<|endoftext|>")]
     bridge = tok.encode("\n\nJSON: ")
-    docs = read(a.split)[:a.limit]
+    docs = read(a.split)[::a.every]
     docs.sort(key=lambda d: len(d["text"]) + len(json.dumps(d["schema"])))
     batches = [docs[i:i + a.batch] for i in range(0, len(docs), a.batch)]
     k, n = map(int, a.part.split("/"))

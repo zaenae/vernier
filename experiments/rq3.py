@@ -18,7 +18,7 @@ from experiments.synth import HELD_OUT
 from vernier.features import GROUPS, NAMES
 
 SEEDS = (0, 1, 2)
-BASELINES = ["mean probability", "min probability", "agreement", "ask the model"]
+BASELINES = ["mean probability", "min probability", "agreement", "ask the model", "item number"]
 
 
 def logistic(c):
@@ -51,6 +51,7 @@ def baselines(model, split, t):
            "agreement": -np.array(agreement(model, split, t))}
     yes = {r["id"]: r["yes"] for r in map(json.loads, (RAW / f"{model}-{split}-ask.jsonl").open())}
     out["ask the model"] = -np.array([yes[i][p] for i, p in zip(t.id, t.path)])
+    out["item number"] = t["index"].to_numpy(float)
     return out
 
 
@@ -81,12 +82,18 @@ def caught(s, y, share=0.1):
     return float(y[np.argsort(-s, kind="stable")[:k]].sum() / y.sum())
 
 
+def value_rows(t):
+    """Fields of finished answers that exist in the gold answer. Invented list items are easy to spot by position."""
+    return (~t.cut & ~t.extra).to_numpy()
+
+
 def parts(t):
     unseen = (t.set == "sob") | t.kind.isin(HELD_OUT)
-    return {"unseen schemas": unseen, "unseen schemas, public only": t.set == "sob",
-            "seen schemas": ~unseen, "sob": t.set == "sob", "cord": t.set == "cord",
-            "synth seen": (t.set == "synth") & ~unseen, "synth held out": t.kind.isin(HELD_OUT),
-            "all": np.ones(len(t), bool)}
+    value = value_rows(t)
+    return {"unseen schemas": unseen & value, "unseen schemas, public only": (t.set == "sob") & value,
+            "seen schemas": ~unseen & value, "cord": (t.set == "cord") & value,
+            "synth seen": (t.set == "synth") & ~unseen & value, "synth held out": t.kind.isin(HELD_OUT) & value,
+            "unseen schemas, every field": unseen, "seen schemas, every field": ~unseen}
 
 
 def main():
@@ -97,25 +104,30 @@ def main():
     train, val = table("0.5b", "train"), table("0.5b", "val")
     result = {"model": a.model, "split": a.split, "train_fields": len(train), "train_wrong": float(train.wrong.mean()),
               "tuning": {}}
+    # train on every field or only on the kind the main metric looks at, whichever validates better
+    rows = {"every field": train, "values": train[value_rows(train)]}
+    unseen = parts(val)["unseen schemas"].to_numpy()
     best = {}
     for kind, grid in GRID.items():
-        tuned = {k: roc_auc_score(val.wrong, score(fit(m, train, NAMES), val, NAMES)) for k, m in grid.items()}
-        result["tuning"][kind] = tuned
+        tuned = {(k, r): roc_auc_score(val.wrong[unseen], score(fit(m, d, NAMES), val[unseen], NAMES))
+                 for k, m in grid.items() for r, d in rows.items()}
+        result["tuning"][kind] = {", ".join(k): v for k, v in tuned.items()}
         top = max(tuned, key=tuned.get)
-        best[kind] = (tuned[top], grid[top])
+        best[kind] = (tuned[top], grid[top[0]], top[1])
     detector = max(best, key=lambda k: best[k][0])
     result["detector"] = detector
-    make = best[detector][1]
-    models = {k: fit(m, train, NAMES) for k, (_, m) in best.items()}
+    models = {k: fit(m, rows[r], NAMES) for k, (_, m, r) in best.items()}
+    _, make, use = best[detector]
+    train = rows[use]
 
     val_scores = baselines("0.5b", "val", val) | {k: score(m, val, NAMES) for k, m in models.items()}
-    unseen = parts(val)["unseen schemas"].to_numpy()
     result["validation AUROC, unseen schemas"] = {
         k: roc_auc_score(val.wrong[unseen], s[unseen]) for k, s in val_scores.items()}
     base = max(BASELINES, key=result["validation AUROC, unseen schemas"].get)
     result["best baseline"] = base
     # one-variable logistic on validation, so calibration is compared on equal terms
-    scale = {k: LogisticRegression(C=1e6).fit(s[:, None], val.wrong) for k, s in val_scores.items()}
+    keep = value_rows(val)
+    scale = {k: LogisticRegression(C=1e6).fit(s[keep, None], val.wrong[keep]) for k, s in val_scores.items()}
 
     t = val if (a.model, a.split) == ("0.5b", "val") else table(a.model, a.split)
     scores = baselines(a.model, a.split, t) | {k: score(m, t, NAMES) for k, m in models.items()}
@@ -161,7 +173,7 @@ def main():
     pd.set_option("display.width", 200)
     r = pd.DataFrame(result.pop("results"))
     print(json.dumps(result, indent=1, default=float))
-    print(r[r.part.isin(["unseen schemas", "seen schemas", "cord"])].drop(columns=["docs"]).round(3).to_string(index=False))
+    print(r[r.part.isin(["unseen schemas", "seen schemas"])].drop(columns=["docs"]).round(3).to_string(index=False))
 
 
 if __name__ == "__main__":
